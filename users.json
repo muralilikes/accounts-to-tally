@@ -1,5 +1,6 @@
 {
   "users": [
-    { "id": "admin", "password": "Admin@2026", "role": "admin", "modules": ["bank","purchase","sales","expenses","gst2b"] }
+    { "id": "admin", "password": "Admin@2026", "role": "admin", "modules": ["bank","purchase","sales","expenses","gst2b"] },
+    { "id": "ravi", "password": "ravi123", "role": "user", "modules": ["bank"] }
   ]
 }
