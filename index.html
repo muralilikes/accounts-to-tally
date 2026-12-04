@@ -846,8 +846,7 @@ async function readIciciStatement(pdfDoc) {
   });
   const stats = reconcile(txns, opening, null, null);
   if (stats.chainBreaks.length) warnings.push(`${stats.chainBreaks.length} running-balance check(s) need review.`);
-  const openingIsOD = opening < -0.005;
-  return { txns, warnings, opening, tallyOpeningSide: openingIsOD ? 'Cr' : 'Dr', tallyOpeningAmount: Math.abs(opening), tallyOpeningIsOD: openingIsOD, closingOk: !stats.problem, stats, reversedOrder: false };
+  return { txns, warnings, opening, tallyOpeningSide: 'Cr', tallyOpeningAmount: Math.abs(opening), tallyOpeningIsOD: true, closingOk: !stats.problem, stats, reversedOrder: false };
 }
 
 async function readStatement(pdfDoc) {
