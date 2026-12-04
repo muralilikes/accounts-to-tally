@@ -820,7 +820,7 @@ async function readIciciStatement(pdfDoc) {
       // Do not force every balance negative: an OD can become positive when receipts
       // exceed the overdraft. Keep the statement's signed running balance unchanged.
       txns.push({
-        date, narration, amount: amt, balance, col: kind === 'Cr' ? 'Dr' : 'Cr', type: kind === 'Cr' ? 'Dr' : 'Cr',
+        date, narration, rawNarr: narration, cleanNarr: narration, amount: amt, balance, col: kind === 'Cr' ? 'Dr' : 'Cr', type: kind === 'Cr' ? 'Dr' : 'Cr',
         chq: '000000', ledger: '', sr: Number(lines[from].find(w => w.x0 < 85)?.text),
         ref: null, chqref: '', parts: [{text:narration, x1:355}]
       });
@@ -846,7 +846,8 @@ async function readIciciStatement(pdfDoc) {
   });
   const stats = reconcile(txns, opening, null, null);
   if (stats.chainBreaks.length) warnings.push(`${stats.chainBreaks.length} running-balance check(s) need review.`);
-  return { txns, warnings, opening, tallyOpeningSide: 'Cr', tallyOpeningAmount: Math.abs(opening), tallyOpeningIsOD: true, closingOk: !stats.problem, stats, reversedOrder: false };
+  const openingIsOD = opening < -0.005;
+  return { txns, warnings, opening, tallyOpeningSide: openingIsOD ? 'Cr' : 'Dr', tallyOpeningAmount: Math.abs(opening), tallyOpeningIsOD: openingIsOD, closingOk: !stats.problem, stats, reversedOrder: false };
 }
 
 async function readStatement(pdfDoc) {
@@ -1093,7 +1094,7 @@ function reconcile(txns, opening, summary, sumCounts) {
            calcClosing, closingStated, closingSource, closingDiff, chainBreaks, missingSr, checks, problem };
 }
 
-function applyNarrationMode(txns, clean) { for (const t of txns) t.narration = clean && t.cleanNarr ? t.cleanNarr : t.rawNarr; }
+function applyNarrationMode(txns, clean) { for (const t of txns) { const original = String(t.rawNarr ?? t.narration ?? t.narr ?? ''); t.narration = clean && t.cleanNarr ? t.cleanNarr : original; } }
 
 /* ---------- rules + XML ---------- */
 function rulesFromPairs(pairs) {
