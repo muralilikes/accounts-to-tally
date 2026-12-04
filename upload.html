@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Submit Bank Statement | Accounts-to-Tally</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#172033;background:#f5f7fb}*{box-sizing:border-box}body{margin:0;padding:24px}.wrap{max-width:620px;margin:24px auto}.card{background:#fff;border:1px solid #e2e7ef;border-radius:16px;padding:24px;box-shadow:0 8px 28px #15213b0d}h1{font-size:24px;margin:0 0 8px}.muted{color:#667085;font-size:14px;line-height:1.5}.field{margin:16px 0}label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}input,select{width:100%;padding:12px;border:1px solid #cfd6e2;border-radius:9px;font:inherit;background:white}button{border:0;border-radius:9px;padding:13px 18px;background:#155eef;color:#fff;font-weight:700;font-size:15px;cursor:pointer;width:100%}button:disabled{opacity:.55;cursor:wait}.note{background:#f0f6ff;border:1px solid #c8dcff;padding:12px;border-radius:9px;font-size:13px;color:#23416e}.status{margin-top:14px;padding:12px;border-radius:9px;display:none;white-space:pre-wrap}.ok{display:block;background:#ecfdf3;color:#05603a}.err{display:block;background:#fef3f2;color:#b42318}.small{font-size:12px;color:#667085}#captcha{margin:16px 0;min-height:78px}iframe{display:none}
+</style>
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+</head>
+<body><div class="wrap"><div class="card">
+<h1>Submit Your Bank Statement</h1>
+<p class="muted">Upload your PDF statement for Tally conversion. Our team will receive the PDF in a private Google Drive folder and process it manually.</p>
+<div class="note">Accepted format: PDF only · Maximum file size: 8 MB. Do not upload ATM PINs, passwords, OTPs or other authentication details.</div>
+<form id="uploadForm">
+<div class="field"><label for="customerName">Your name</label><input id="customerName" maxlength="80" required autocomplete="name"></div>
+<div class="field"><label for="mobile">Mobile number</label><input id="mobile" maxlength="20" required autocomplete="tel" placeholder="10-digit mobile number"></div>
+<div class="field"><label for="bank">Bank name</label><select id="bank" required><option value="">Select bank</option><option>ICICI Bank</option><option>State Bank of India</option><option>HDFC Bank</option><option>Axis Bank</option><option>Kotak Mahindra Bank</option><option>Punjab National Bank</option><option>Bank of Baroda</option><option>Canara Bank</option><option>Union Bank of India</option><option>Other</option></select></div>
+<div class="field"><label for="pdf">Bank statement PDF</label><input id="pdf" type="file" accept="application/pdf,.pdf" required><div class="small" id="fileInfo">Maximum 8 MB.</div></div>
+<div id="captcha"></div>
+<label style="display:flex;gap:9px;align-items:flex-start;font-weight:400"><input id="consent" type="checkbox" required style="width:auto;margin-top:4px"> I authorize processing of this bank statement for Tally conversion. I understand it will be stored privately for processing.</label>
+<div class="field"><button id="submitBtn" type="submit">Submit statement securely</button></div>
+<div id="status" class="status" role="status"></div>
+</form>
+<p class="small">Your statement is not publicly shared. Only the service owner can access the uploaded file. Uploads are retained until manually deleted under the service's retention policy.</p>
+</div></div>
+<iframe name="uploadFrame" id="uploadFrame"></iframe>
+<script>
+// SET THESE TWO VALUES AFTER DEPLOYING THE GOOGLE APPS SCRIPT AND REGISTERING reCAPTCHA v2.
+const UPLOAD_WEB_APP_URL = 'PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE';
+const RECAPTCHA_SITE_KEY = 'PASTE_YOUR_RECAPTCHA_V2_SITE_KEY_HERE';
+let captchaWidget = null;
+function showStatus(msg,ok){const el=document.getElementById('status');el.textContent=msg;el.className='status '+(ok?'ok':'err');}
+function loadCaptcha(){if(!window.grecaptcha||!RECAPTCHA_SITE_KEY.startsWith('6'))return;try{captchaWidget=grecaptcha.render('captcha',{sitekey:RECAPTCHA_SITE_KEY});}catch(e){}}
+window.addEventListener('load',()=>{const t=setInterval(()=>{if(window.grecaptcha){clearInterval(t);loadCaptcha();}},300);});
+document.getElementById('pdf').addEventListener('change',e=>{const f=e.target.files[0];document.getElementById('fileInfo').textContent=f?`${f.name} · ${(f.size/1024/1024).toFixed(2)} MB`:'Maximum 8 MB.';});
+const frame=document.getElementById('uploadFrame');
+window.addEventListener('message',e=>{const d=e.data;if(!d||d.type!=='accounts-to-tally-upload-result'||d.nonce!==window.uploadNonce)return;document.getElementById('submitBtn').disabled=false;if(d.ok){showStatus(`Upload successful. Your reference number is ${d.jobId}. Please keep it for follow-up.`,true);document.getElementById('uploadForm').reset();if(window.grecaptcha&&captchaWidget!==null)grecaptcha.reset(captchaWidget);}else{showStatus(d.message||'Upload failed. Please try again.',false);if(window.grecaptcha&&captchaWidget!==null)grecaptcha.reset(captchaWidget);}});
+document.getElementById('uploadForm').addEventListener('submit',async e=>{e.preventDefault();const url=UPLOAD_WEB_APP_URL;if(!url.startsWith('https://script.google.com/macros/s/')){showStatus('Upload portal is not configured yet. Please contact the administrator.',false);return;}
+ const file=document.getElementById('pdf').files[0];if(!file)return;if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){showStatus('Please select a PDF file.',false);return;}if(file.size>8*1024*1024){showStatus('PDF exceeds the 8 MB limit.',false);return;}
+ if(!window.grecaptcha||captchaWidget===null){showStatus('CAPTCHA is not ready. Refresh the page and try again.',false);return;}const captchaToken=grecaptcha.getResponse(captchaWidget);if(!captchaToken){showStatus('Please complete the CAPTCHA check.',false);return;}
+ document.getElementById('submitBtn').disabled=true;showStatus('Uploading securely. Please keep this page open…',true);
+ try{const base64=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=()=>reject(new Error('Could not read the PDF.'));r.readAsDataURL(file);});
+ const payload={type:'accounts-to-tally-upload',nonce:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),customerName:document.getElementById('customerName').value.trim(),mobile:document.getElementById('mobile').value.trim(),bank:document.getElementById('bank').value,fileName:file.name,mimeType:'application/pdf',base64,captchaToken};window.uploadNonce=payload.nonce;
+ const form=document.createElement('form');form.method='POST';form.action=url;form.target='uploadFrame';form.style.display='none';const input=document.createElement('input');input.name='payload';input.value=JSON.stringify(payload);form.appendChild(input);document.body.appendChild(form);form.submit();form.remove();
+ }catch(err){document.getElementById('submitBtn').disabled=false;showStatus(err.message||'Upload failed.',false);}
+});
+</script></body></html>
