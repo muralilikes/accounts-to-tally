@@ -1,0 +1,5 @@
+{
+  "users": [
+    { "id": "admin", "password": "Admin@2026", "role": "admin", "modules": ["bank","purchase","sales","expenses","gst2b"] }
+  ]
+}
