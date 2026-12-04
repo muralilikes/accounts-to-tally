@@ -423,15 +423,15 @@ body[data-entry-mode="inventory"] #accounting-workspace .inventory-only{display:
 @media(max-width:600px){#auth-admin .user-row{grid-template-columns:1fr 1fr}#auth-gate .auth-card{padding:18px}#auth-signout-btn{right:12px;bottom:62px}}
 </style>
 </head><body><div id="auth-gate" role="dialog" aria-modal="true" aria-label="User login"><div class="auth-card">
-<h2>Accounting Converter Login</h2><div class="auth-muted">Sign in with your assigned user ID and password.</div>
-<form id="auth-login-form"><label for="auth-user">User ID</label><input id="auth-user" autocomplete="username" required><label for="auth-pass">Password</label><input id="auth-pass" type="password" autocomplete="current-password" required><button class="auth-btn" type="submit">Login</button><div id="auth-login-error" class="auth-error"></div></form>
-<div class="auth-muted" style="margin-top:14px">For initial setup, sign in with the administrator credentials supplied with this package.</div>
+<h2>Accounting Converter Login</h2><div class="auth-muted">Sign in with your assigned employee email and password.</div>
+<form id="auth-login-form"><label for="auth-user">Email address</label><input id="auth-user" type="email" autocomplete="username" required><label for="auth-pass">Password</label><input id="auth-pass" type="password" autocomplete="current-password" required><button class="auth-btn" type="submit">Login</button><div id="auth-login-error" class="auth-error"></div></form>
+<div class="auth-muted" style="margin-top:14px">Sign in using the email and password created in Supabase Auth. Contact your administrator if you need an account.</div>
 </div></div>
-<div id="auth-admin"><div class="auth-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><h2>User Administration</h2><div class="auth-muted">Create users and assign module access.</div></div><button type="button" class="auth-btn secondary" id="auth-admin-close" style="margin:0">Close</button></div>
-<div class="warn"><b>How users are saved:</b> Users are read from <code>users.json</code> in the GitHub repo. After creating/deleting a user or changing a password, click <b>Download users.json</b> and upload it to the repo (replace the old file). It is a simple ID/password gate, not secure.<br><button type="button" class="auth-btn" id="auth-download-users" style="margin-top:8px">Download users.json</button></div>
-<form id="auth-create-form"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>New user ID</label><input id="auth-new-id" required autocomplete="off"></div><div><label>Temporary password</label><input id="auth-new-pass" type="password" required autocomplete="new-password"></div></div><label>Access level</label><select id="auth-new-role"><option value="user">Standard user</option><option value="admin">Administrator</option></select>
-<div class="module-picks"><label><input type="checkbox" value="bank" checked> Bank</label><label><input type="checkbox" value="purchase" checked> Purchase</label><label><input type="checkbox" value="sales" checked> Sales</label><label><input type="checkbox" value="expenses" checked> Expenses</label><label><input type="checkbox" value="gst2b" checked> GST 2B/2A</label></div><div id="auth-access-preview" style="margin-top:10px;padding:10px;border:1px solid var(--line,#ddd);border-radius:8px;font-size:13px"><b>Tabs visible for this user:</b> <span id="auth-access-preview-text">Bank, Purchase, Sales, Expenses, GST 2B/2A</span></div><button class="auth-btn" type="submit">Create user</button><span id="auth-create-msg" class="auth-error"></span></form>
-<h3 style="margin:20px 0 6px">Change administrator password</h3><form id="auth-change-admin"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>Current password</label><input id="auth-admin-old" type="password" required></div><div><label>New password (minimum 8 characters)</label><input id="auth-admin-new" type="password" required></div></div><button class="auth-btn" type="submit">Change password</button><span id="auth-admin-pass-msg" class="auth-error"></span></form><h3 style="margin:20px 0 6px">Existing users</h3><div id="auth-user-list"></div></div></div>
+<div id="auth-admin"><div class="auth-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><h2>User Administration</h2><div class="auth-muted">Create local users and assign module access.</div></div><button type="button" class="auth-btn secondary" id="auth-admin-close" style="margin:0">Close</button></div>
+<div class="warn"><b>Supabase authentication:</b> Employee accounts are created in Supabase Auth. The Edge Function checks that the signed-in account is an active administrator before creating an employee. Passwords are never stored in this HTML.</div>
+<form id="auth-create-form"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>Employee display name</label><input id="auth-new-name" required autocomplete="off"></div><div><label>Employee email</label><input id="auth-new-email" type="email" required autocomplete="email"></div></div><label>Temporary password (minimum 12 characters)</label><input id="auth-new-pass" type="password" required minlength="12" autocomplete="new-password"><div class="module-picks"><label><input type="checkbox" value="bank" checked> Bank</label><label><input type="checkbox" value="purchase" checked> Purchase</label><label><input type="checkbox" value="sales" checked> Sales</label><label><input type="checkbox" value="expenses" checked> Expenses</label><label><input type="checkbox" value="gst2b" checked> GST 2B/2A</label></div><div id="auth-access-preview" style="margin-top:10px;padding:10px;border:1px solid var(--line,#ddd);border-radius:8px;font-size:13px"><b>Tabs assigned:</b> <span id="auth-access-preview-text">Bank, Purchase, Sales, Expenses, GST 2B/2A</span></div><button class="auth-btn" type="submit">Create employee account</button><span id="auth-create-msg" class="auth-error"></span></form>
+<h3 style="margin:20px 0 6px">Change your password</h3><form id="auth-change-admin"><label>New password (minimum 12 characters)</label><input id="auth-admin-new" type="password" required minlength="12" autocomplete="new-password"><button class="auth-btn" type="submit">Update password</button><span id="auth-admin-pass-msg" class="auth-error"></span></form>
+<div class="auth-muted" style="margin-top:18px">Employee listing, editing and deletion are not included in the supplied Edge Function; this screen creates accounts and assigns module permissions.</div></div></div>
 <button id="auth-admin-btn" type="button">Admin / Users</button><button id="auth-signout-btn" type="button" title="Sign out of this account">Sign out</button><div class="wrap">
 <div class="app-fixed-header">
 <h1>Accounting Documents → Tally Prime XML</h1>
@@ -1687,41 +1687,112 @@ function buildCsv(txns) {
   initTemplates();
 })();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (()=>{
- const STORE='acct_converter_local_users_v1', SESSION='acct_converter_local_session_v1';
+ const SUPABASE_URL='https://ajxkdhuuizbtfwdbebu.supabase.co';
+ const SUPABASE_PUBLISHABLE_KEY='sb_publishable_QttOtiVXrJIm87m1Ql4YyA_3uUtsaIh';
+ const EDGE_FUNCTION='admin-create-user';
  const modules=['bank','purchase','sales','expenses','gst2b'];
  const labels={bank:'Bank',purchase:'Purchase',sales:'Sales',expenses:'Expenses',gst2b:'GST 2B/2A'};
  const $=id=>document.getElementById(id);
- const DEFAULT_USERS=[{id:'admin',password:'Admin@2026',role:'admin',modules:modules.slice()}];
- let users=DEFAULT_USERS.slice();
- // Users are read from users.json in the same folder (the GitHub repo), so every computer sees the same list.
- const ready=fetch('users.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('no users.json');return r.json()}).then(d=>{if(Array.isArray(d.users)&&d.users.length)users=d.users;}).catch(()=>{try{const l=JSON.parse(localStorage.getItem(STORE)||'null');if(l&&l.length)users=l;}catch(e){}});
- function save(){try{localStorage.setItem(STORE,JSON.stringify(users));}catch(e){}}
- function active(){try{return JSON.parse(sessionStorage.getItem(SESSION)||'null')}catch(e){return null}}
- function setSession(u){sessionStorage.setItem(SESSION,JSON.stringify({id:u.id,role:u.role,modules:u.modules||[]}));}
- function applyAccess(u){
-   const allowed=u.role==='admin'?modules:(u.modules||[]);
-   document.querySelectorAll('.module-tab').forEach(b=>{const permitted=allowed.includes(b.dataset.module);b.style.display=permitted?'':'none';b.disabled=!permitted; b.setAttribute('aria-hidden',permitted?'false':'true');});
-   if(!allowed.length){$('auth-gate').style.display='flex';$('auth-login-error').textContent='This account has no module access. Ask the administrator.';return false;}
-   const current=document.querySelector('.module-tab.active')?.dataset.module;
-   if(!allowed.includes(current)){const first=document.querySelector('.module-tab[data-module="'+allowed[0]+'"]');first?.click();}
-   $('auth-gate').style.display='none';$('auth-admin-btn').style.display=u.role==='admin'?'block':'none';$('auth-signout-btn').style.display='block';return true;
+ const gate=$('auth-gate'), adminPanel=$('auth-admin');
+ let client=null, currentUser=null, currentProfile=null, loading=false;
+ function showLogin(message=''){
+   currentUser=null; currentProfile=null;
+   gate.style.display='flex'; adminPanel.style.display='none';
+   $('auth-admin-btn').style.display='none'; $('auth-signout-btn').style.display='none';
+   $('auth-login-error').textContent=message;
+   document.querySelectorAll('.module-tab').forEach(b=>{b.disabled=true;b.style.display='none';});
  }
- $('auth-login-form').addEventListener('submit',async e=>{e.preventDefault();await ready;const id=$('auth-user').value.trim(),pw=$('auth-pass').value;const u=users.find(x=>x.id.toLowerCase()===id.toLowerCase()&&x.password===pw);if(!u){$('auth-login-error').textContent='Invalid user ID or password.';return;}setSession(u);$('auth-login-error').textContent='';applyAccess(u);});
- function renderUsers(){const host=$('auth-user-list');host.innerHTML='';users.forEach(u=>{const row=document.createElement('div');row.className='user-row';const access=u.role==='admin'?'All modules':(u.modules||[]).map(m=>labels[m]).join(', ')||'No modules';row.innerHTML='<b></b><span></span><span></span><span></span>';row.children[0].textContent=u.id;row.children[1].textContent=u.role;row.children[2].textContent=access;if(u.id!=='admin'){const del=document.createElement('button');del.type='button';del.className='auth-btn secondary';del.style.margin='0';del.textContent='Delete';del.addEventListener('click',()=>{if(confirm('Delete user '+u.id+'?')){users=users.filter(x=>x.id!==u.id);save();renderUsers();}});row.children[3].appendChild(del);}else row.children[3].textContent='Protected';host.appendChild(row);});}
- $('auth-change-admin').addEventListener('submit',e=>{e.preventDefault();const sess=active(),admin=users.find(x=>x.id===sess?.id&&x.role==='admin');if(!admin||admin.password!==$('auth-admin-old').value){$('auth-admin-pass-msg').textContent='Current password is incorrect.';return;}const np=$('auth-admin-new').value;if(np.length<8){$('auth-admin-pass-msg').textContent='New password must be at least 8 characters.';return;}admin.password=np;save();$('auth-change-admin').reset();$('auth-admin-pass-msg').textContent='Administrator password changed.';});
- const roleSelect=$('auth-new-role'), moduleChecks=[...document.querySelectorAll('#auth-admin .module-picks input')];
- function updateAccessPreview(){const isAdmin=roleSelect.value==='admin';moduleChecks.forEach(c=>{c.disabled=isAdmin;if(isAdmin)c.checked=true;});const selected=isAdmin?modules:moduleChecks.filter(c=>c.checked).map(c=>c.value);$('auth-access-preview-text').textContent=selected.length?selected.map(m=>labels[m]).join(', '):'No tabs selected';$('auth-access-preview').style.opacity=isAdmin?'.8':'1';}
- roleSelect.addEventListener('change',updateAccessPreview);moduleChecks.forEach(c=>c.addEventListener('change',updateAccessPreview));updateAccessPreview();
- // Block unauthorized tab clicks before the module-switch handler runs.
- document.querySelectorAll('.module-tab').forEach(b=>b.addEventListener('click',e=>{const sess=active();if(!sess)return;const allowed=sess.role==='admin'?modules:(sess.modules||[]);if(!allowed.includes(b.dataset.module)){e.preventDefault();e.stopImmediatePropagation();}} ,true));
- $('auth-create-form').addEventListener('submit',e=>{e.preventDefault();const id=$('auth-new-id').value.trim(),pw=$('auth-new-pass').value,role=$('auth-new-role').value,mods=[...document.querySelectorAll('#auth-admin .module-picks input:checked')].map(x=>x.value);if(!/^[a-zA-Z0-9._-]{3,32}$/.test(id)){$('auth-create-msg').textContent='Use 3–32 letters, numbers, dot, underscore or hyphen.';return;}if(pw.length<8){$('auth-create-msg').textContent='Password must be at least 8 characters.';return;}if(users.some(x=>x.id.toLowerCase()===id.toLowerCase())){$('auth-create-msg').textContent='That user ID already exists.';return;}if(role==='user'&&!mods.length){$('auth-create-msg').textContent='Select at least one module.';return;}users.push({id,password:pw,role,modules:role==='admin'?modules.slice():mods});save();$('auth-create-form').reset();document.querySelectorAll('#auth-admin .module-picks input').forEach(x=>{x.checked=true;x.disabled=false;});roleSelect.value='user';updateAccessPreview();$('auth-create-msg').textContent='User created.';renderUsers();});
- $('auth-admin-btn').addEventListener('click',()=>{renderUsers();$('auth-admin').style.display='flex';});$('auth-admin-close').addEventListener('click',()=>$('auth-admin').style.display='none');
- $('auth-signout-btn').addEventListener('click',()=>{if(!confirm('Sign out of '+(active()?.id||'this account')+'?'))return;sessionStorage.removeItem(SESSION);$('auth-admin').style.display='none';$('auth-admin-btn').style.display='none';$('auth-signout-btn').style.display='none';$('auth-login-form').reset();$('auth-login-error').textContent='You have signed out.';$('auth-gate').style.display='flex';});
- // Admin bootstrap credentials can be changed by creating a replacement admin and deleting/replacing local storage only manually; prevent accidental deletion of bootstrap.
- ready.then(()=>{const u=active();if(u){const current=users.find(x=>x.id===u.id);if(current)applyAccess(current);else sessionStorage.removeItem(SESSION);}});
- $('auth-download-users').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({users},null,2)],{type:'application/json'}));a.download='users.json';document.body.appendChild(a);a.click();a.remove();});
+ function showError(el,message){el.textContent=message;}
+ function normalizeTabs(tabs){
+   const source=Array.isArray(tabs)?tabs:[];
+   return source.map(t=>t==='gst'?'gst2b':t).filter(t=>modules.includes(t));
+ }
+ async function loadProfile(user){
+   const {data,error}=await client.from('user_profiles').select('id, display_name, role, is_active, allowed_tabs').eq('id',user.id).single();
+   if(error) throw new Error('Could not load your user profile. Check user_profiles SELECT access and RLS policies. Details: '+error.message);
+   if(!data || data.is_active!==true) throw new Error('This account is inactive or has no active user profile. Contact the administrator.');
+   if(!['admin','user'].includes(data.role)) throw new Error('This account has an unsupported role. Contact the administrator.');
+   currentUser=user; currentProfile=data;
+   const allowed=data.role==='admin'?modules:normalizeTabs(data.allowed_tabs);
+   document.querySelectorAll('.module-tab').forEach(b=>{
+     const permitted=allowed.includes(b.dataset.module);
+     b.style.display=permitted?'':'none'; b.disabled=!permitted;
+     b.setAttribute('aria-hidden',permitted?'false':'true');
+   });
+   if(!allowed.length){showLogin('Your account has no module access. Ask the administrator to assign at least one module.');return false;}
+   const selected=document.querySelector('.module-tab.active')?.dataset.module;
+   if(!allowed.includes(selected)) document.querySelector('.module-tab[data-module="'+allowed[0]+'"]')?.click();
+   gate.style.display='none'; $('auth-admin-btn').style.display=data.role==='admin'?'block':'none'; $('auth-signout-btn').style.display='block';
+   return true;
+ }
+ async function initialize(){
+   if(!window.supabase?.createClient){showLogin('Supabase library could not load. Check your internet connection and reload this page.');return;}
+   client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+   const {data,error}=await client.auth.getSession();
+   if(error){showLogin('Unable to check your session: '+error.message);return;}
+   if(data.session){try{await loadProfile(data.session.user);}catch(err){await client.auth.signOut();showLogin(err.message);}}
+   else showLogin();
+   client.auth.onAuthStateChange((event)=>{
+     if(event==='SIGNED_OUT') showLogin('You have signed out.');
+   });
+ }
+ $('auth-login-form').addEventListener('submit',async e=>{
+   e.preventDefault(); if(loading)return; loading=true;
+   const btn=$('auth-login-form').querySelector('button[type="submit"]');btn.disabled=true;btn.textContent='Signing in…';
+   try{
+     if(!client) throw new Error('Supabase is not initialized. Reload the page and try again.');
+     const email=$('auth-user').value.trim(), password=$('auth-pass').value;
+     const {data,error}=await client.auth.signInWithPassword({email,password});
+     if(error) throw error;
+     await loadProfile(data.user);
+     $('auth-login-form').reset();
+   }catch(err){showError($('auth-login-error'),err.message||'Login failed.');}
+   finally{loading=false;btn.disabled=false;btn.textContent='Login';}
+ });
+ const moduleChecks=[...document.querySelectorAll('#auth-admin .module-picks input')];
+ function updateAccessPreview(){const selected=moduleChecks.filter(c=>c.checked).map(c=>c.value);$('auth-access-preview-text').textContent=selected.length?selected.map(m=>labels[m]).join(', '):'No tabs selected';}
+ moduleChecks.forEach(c=>c.addEventListener('change',updateAccessPreview));updateAccessPreview();
+ document.querySelectorAll('.module-tab').forEach(b=>b.addEventListener('click',e=>{
+   if(!currentProfile){e.preventDefault();e.stopImmediatePropagation();return;}
+   const allowed=currentProfile.role==='admin'?modules:normalizeTabs(currentProfile.allowed_tabs);
+   if(!allowed.includes(b.dataset.module)){e.preventDefault();e.stopImmediatePropagation();}
+ },true));
+ $('auth-create-form').addEventListener('submit',async e=>{
+   e.preventDefault();const msg=$('auth-create-msg');showError(msg,'');
+   if(!currentProfile||currentProfile.role!=='admin'){showError(msg,'Only an active administrator can create employee accounts.');return;}
+   const name=$('auth-new-name').value.trim(), email=$('auth-new-email').value.trim(), password=$('auth-new-pass').value;
+   const selected=moduleChecks.filter(c=>c.checked).map(c=>c.value);
+   if(!name||!email){showError(msg,'Enter employee name and email.');return;}
+   if(password.length<12){showError(msg,'Password must be at least 12 characters.');return;}
+   if(!selected.length){showError(msg,'Select at least one module.');return;}
+   const allowed_tabs=selected.map(t=>t==='gst2b'?'gst':t);
+   const submit=e.currentTarget.querySelector('button[type="submit"]');submit.disabled=true;submit.textContent='Creating…';
+   try{
+     const {data,error}=await client.functions.invoke(EDGE_FUNCTION,{body:{email,password,display_name:name,allowed_tabs}});
+     if(error){let detail=error.message||'Edge Function request failed.';try{const body=await error.context?.json?.();if(body?.error)detail=body.error;}catch(_){}throw new Error(detail);}
+     if(data?.error) throw new Error(data.error);
+     $('auth-create-form').reset();moduleChecks.forEach(c=>c.checked=true);updateAccessPreview();
+     showError(msg,'Employee account created successfully for '+email+'.');
+   }catch(err){showError(msg,'Could not create employee: '+(err.message||'Unknown error'));}
+   finally{submit.disabled=false;submit.textContent='Create employee account';}
+ });
+ $('auth-change-admin').addEventListener('submit',async e=>{
+   e.preventDefault();const msg=$('auth-admin-pass-msg');showError(msg,'');
+   const password=$('auth-admin-new').value;
+   if(password.length<12){showError(msg,'Password must be at least 12 characters.');return;}
+   try{const {error}=await client.auth.updateUser({password});if(error)throw error;$('auth-change-admin').reset();showError(msg,'Password updated successfully.');}
+   catch(err){showError(msg,'Password update failed: '+(err.message||'Unknown error'));}
+ });
+ $('auth-admin-btn').addEventListener('click',()=>{if(currentProfile?.role==='admin')adminPanel.style.display='flex';});
+ $('auth-admin-close').addEventListener('click',()=>adminPanel.style.display='none');
+ $('auth-signout-btn').addEventListener('click',async()=>{
+   if(!confirm('Sign out of this account?'))return;
+   const {error}=await client.auth.signOut();if(error)showLogin('Sign-out warning: '+error.message);else showLogin('You have signed out.');
+ });
+ showLogin();initialize();
 })();
 </script>
 </body></html>
