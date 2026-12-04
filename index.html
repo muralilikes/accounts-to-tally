@@ -748,7 +748,111 @@ function findNarrationLimit(lines) {
   return bestN >= 3 && bestN >= 0.15 * rowLines ? best - 1.5 : null;   // identical left edge repeated on 3+ rows = a left-aligned column
 }
 
+
+/* ICICI Bank statement reader.
+   ICICI places the date on two PDF text lines and prints the debit/credit
+   amount and running balance in separate fixed-position columns. The generic
+   parser expects a date and amounts on one line, so detect this layout first. */
+async function readIciciStatement(pdfDoc) {
+  const pages = [];
+  let detected = false;
+  for (let p = 1; p <= pdfDoc.numPages; p++) {
+    const page = await pdfDoc.getPage(p);
+    const content = await page.getTextContent();
+    const lines = extractLines(content.items);
+    pages.push(lines);
+    const pageText = lines.map(ws => ws.map(w => w.text).join(' ')).join(' ').toLowerCase();
+    if (pageText.includes('withdrawal') && pageText.includes('deposit') &&
+        pageText.includes('balance') && pageText.includes('description') &&
+        (pageText.includes('transaction') || pageText.includes('s.no'))) detected = true;
+  }
+  if (!detected) return null;
+
+  const txns = [];
+  const amountRE = /^\(?-?\d[\d,]*\.\d{1,2}\)?$/;
+  for (const lines of pages) {
+    const starts = [];
+    for (let i = 0; i < lines.length; i++) {
+      const ws = lines[i];
+      const first = ws.find(w => w.x0 < 85);
+      if (first && /^\d{1,3}$/.test(first.text) &&
+          ws.some(w => w.x0 >= 145 && w.x0 < 220 && /\d{1,2}[-/][A-Za-z]{3}/i.test(w.text))) {
+        starts.push(i);
+      }
+    }
+    for (let ri = 0; ri < starts.length; ri++) {
+      const from = starts[ri], to = ri + 1 < starts.length ? starts[ri + 1] : lines.length;
+      const rowLines = [];
+      for (let li = from; li < to; li++) {
+        const line = lines[li], text = line.map(w => w.text).join(' ');
+        if (/generated\s+on|^\s*page\s+\d+/i.test(text)) break;
+        rowLines.push(line);
+      }
+      const words = rowLines.flat();
+      const dateText = words.filter(w => w.x0 >= 145 && w.x0 < 220)
+        .sort((a,b) => (b.y-a.y) || (a.x0-b.x0)).map(w => w.text).join(' ').trim();
+      const dateMatch = /(\d{1,2}[-/][A-Za-z]{3}[-/]\s*\d{4}|\d{1,2}[-/]\d{1,2}[-/]\d{4})/i.exec(dateText);
+      const date = dateMatch ? parseDate(dateMatch[1].replace(/[-/]\s+/g, '-')) : null;
+      if (!date) continue;
+
+      const narration = words.filter(w => w.x0 >= 280 && w.x0 < 355)
+        .sort((a,b) => (b.y-a.y) || (a.x0-b.x0)).map(w => w.text).join(' ')
+        .replace(/\s+/g, ' ').trim();
+      const vals = words.filter(w => w.x0 >= 350 && w.x0 < 560 && amountRE.test(w.text))
+        .map(w => ({ x: (w.x0 + w.x1) / 2, value: Math.abs(toNum(w.text)), raw: w.text }));
+      const debit = vals.filter(v => v.x >= 350 && v.x < 420).sort((a,b)=>a.x-b.x)[0];
+      const credit = vals.filter(v => v.x >= 420 && v.x < 490).sort((a,b)=>a.x-b.x)[0];
+      const bal = vals.filter(v => v.x >= 490).sort((a,b)=>a.x-b.x)[0];
+      if (!bal || (!debit && !credit)) continue;
+      const kind = credit ? 'Cr' : 'Dr';
+      const amt = credit ? credit.value : debit.value;
+      const balanceWord = words.find(w => bal && w.text === bal.raw && w.x0 >= 490);
+      // Preserve the sign printed in the Available Balance column. Some ICICI PDFs
+      // place the minus sign in a separate text token immediately before the amount.
+      const balanceX0 = balanceWord ? balanceWord.x0 : (words.find(w => w.text === bal.raw && w.x0 >= 490)?.x0 ?? null);
+      const minusBeforeBalance = balanceX0 !== null && words.some(w =>
+        /^[-−]$/.test(String(w.text).trim()) &&
+        Math.abs(w.x0 - balanceX0) < 4 &&
+        Math.abs(w.y - (balanceWord || bal).y) <= 15
+      );
+      let balance = bal.value;
+      if ((balanceWord && /^[-−]/.test(balanceWord.text)) || minusBeforeBalance) balance = -balance;
+      // Do not force every balance negative: an OD can become positive when receipts
+      // exceed the overdraft. Keep the statement's signed running balance unchanged.
+      txns.push({
+        date, narration, amount: amt, balance, col: kind === 'Cr' ? 'Dr' : 'Cr', type: kind === 'Cr' ? 'Dr' : 'Cr',
+        chq: '000000', ledger: '', sr: Number(lines[from].find(w => w.x0 < 85)?.text),
+        ref: null, chqref: '', parts: [{text:narration, x1:355}]
+      });
+    }
+  }
+  if (!txns.length) return { txns: [], warnings: ['ICICI statement layout detected, but no transaction rows could be read.'], opening: null, closingOk: null, stats: null, reversedOrder: false };
+
+  // The statement is already oldest-first. Preserve its signed balances.
+  // Receipts increase the signed balance (reduce OD); payments decrease it
+  // (increase OD). Derive opening from the first signed balance and movement.
+  const first = txns[0];
+  const opening = Math.round((first.balance - (first.type === 'Cr' ? first.amount : -first.amount)) * 100) / 100;
+  let previousBalance = opening;
+  const warnings = [];
+  txns.forEach((t, i) => {
+    if (t.balance !== null && Number.isFinite(t.balance) && Number.isFinite(previousBalance)) {
+      const delta = Math.round((t.balance - previousBalance) * 100) / 100;
+      if (Math.abs(delta - t.amount) <= 0.02) t.type = 'Cr';
+      else if (Math.abs(delta + t.amount) <= 0.02) t.type = 'Dr';
+      else if (i > 0) warnings.push(`Row ${t.sr ?? i + 1}: balance movement ${delta.toFixed(2)} does not equal transaction amount ${t.amount.toFixed(2)}; original PDF column classification retained.`);
+      previousBalance = t.balance;
+    }
+  });
+  const stats = reconcile(txns, opening, null, null);
+  if (stats.chainBreaks.length) warnings.push(`${stats.chainBreaks.length} running-balance check(s) need review.`);
+  const openingIsOD = opening < -0.005;
+  return { txns, warnings, opening, tallyOpeningSide: openingIsOD ? 'Cr' : 'Dr', tallyOpeningAmount: Math.abs(opening), tallyOpeningIsOD: openingIsOD, closingOk: !stats.problem, stats, reversedOrder: false };
+}
+
 async function readStatement(pdfDoc) {
+  const iciciResult = await readIciciStatement(pdfDoc);
+  if (iciciResult) return iciciResult;
   const txns = [], warnings = [];
   let opening = null, debitX = null, creditX = null, chqX = null, pendingOpen = false, summary = null, sumCounts = null, narrLimit = null, stop = false, descX = null, headerSeen = false, prefixStyle = null, pending = [];
 
@@ -1026,7 +1130,9 @@ function parseRules(text) {
   return rulesFromPairs(pairs);
 }
 function pickLedger(narr, kind, rules, susDr, susCr) {
-  const n = narr.toUpperCase().replace(/\s+/g, '');
+  // Some PDF rows (for example, a fee/charge row with no extracted description)
+  // may have an absent narration. Treat it as blank instead of crashing.
+  const n = String(narr ?? '').toUpperCase().replace(/\s+/g, '');
   for (const [k, v, scope] of rules) if ((!scope || scope === kind) && n.includes(k)) return v;
   return kind === 'Cr' ? susCr : susDr;
 }
@@ -1121,7 +1227,7 @@ function buildCsv(txns) {
       if(!r.txns.length){ say('No transactions found. The PDF may be a scanned image, or use an unusual layout.','bad'); return; }
       const sus=$('susp').value.trim()||'Suspense';
       applyNarrationMode(r.txns,$('clean').checked);
-      r.txns.forEach(t=>t.ledger=pickLedger(t.narration,t.type,rules,sus,sus));
+      r.txns.forEach(t=>{ t.narration = String(t.narration ?? t.narr ?? '').trim(); t.ledger=pickLedger(t.narration,t.type,rules,sus,sus); });
       state=r; bankSelected.clear(); $('bank-filter-type').value='all'; $('bank-filter-search').value=''; render(); say('');
     }catch(e){ say('Error: '+e.message,'bad'); console.error(e); }
   };
@@ -1130,11 +1236,11 @@ function buildCsv(txns) {
   function updateBankSelectionCount(){if(!state)return;const n=$('bank-selection-count');if(n)n.textContent=`${bankSelected.size} selected`; }
   $('bank-filter-type').addEventListener('change',()=>{if(state)render();});
   $('bank-filter-search').addEventListener('input',()=>{if(state)render();});
-  $('bank-select-all').addEventListener('change',()=>{if(!state)return;const type=$('bank-filter-type').value,q=$('bank-filter-search').value.trim().toLowerCase();state.txns.forEach((t,i)=>{if((type==='all'||t.type===type)&&(!q||t.narration.toLowerCase().includes(q))){$('bank-select-all').checked?bankSelected.add(i):bankSelected.delete(i);}});render();});
-  $('bank-select-visible').addEventListener('click',()=>{if(!state)return;const type=$('bank-filter-type').value,q=$('bank-filter-search').value.trim().toLowerCase();state.txns.forEach((t,i)=>{if((type==='all'||t.type===type)&&(!q||t.narration.toLowerCase().includes(q)))bankSelected.add(i);});render();});
+  $('bank-select-all').addEventListener('change',()=>{if(!state)return;const type=$('bank-filter-type').value,q=$('bank-filter-search').value.trim().toLowerCase();state.txns.forEach((t,i)=>{if((type==='all'||t.type===type)&&(!q||String(t.narration ?? '').toLowerCase().includes(q))){$('bank-select-all').checked?bankSelected.add(i):bankSelected.delete(i);}});render();});
+  $('bank-select-visible').addEventListener('click',()=>{if(!state)return;const type=$('bank-filter-type').value,q=$('bank-filter-search').value.trim().toLowerCase();state.txns.forEach((t,i)=>{if((type==='all'||t.type===type)&&(!q||String(t.narration ?? '').toLowerCase().includes(q)))bankSelected.add(i);});render();});
   $('bank-clear-selection').addEventListener('click',()=>{bankSelected.clear();if(state)render();});
   $('bank-bulk-apply').addEventListener('click',()=>{if(!state)return;const ledger=$('bank-bulk-ledger').value.trim();if(!ledger){say('Enter a Tally ledger name before applying.','bad');return;}if(!bankSelected.size){say('Select one or more transactions first.','bad');return;}bankSelected.forEach(i=>{if(state.txns[i])state.txns[i].ledger=ledger;});$('bank-bulk-ledger').value='';render();say(`Updated ledger for ${bankSelected.size} selected transaction(s).`,'ok');});
-  $('bank-bulk-filtered').addEventListener('click',()=>{if(!state)return;const ledger=$('bank-bulk-ledger').value.trim(),q=$('bank-filter-search').value.trim().toLowerCase(),type=$('bank-filter-type').value;if(!q){say('Enter a narration keyword first to avoid updating every transaction.','bad');$('bank-filter-search').focus();return;}if(!ledger){say('Enter a Tally ledger name before applying.','bad');$('bank-bulk-ledger').focus();return;}const matches=state.txns.map((t,i)=>({t,i})).filter(({t})=>(type==='all'||t.type===type)&&t.narration.toLowerCase().includes(q));if(!matches.length){say('No transactions match the narration filter.','bad');return;}matches.forEach(({t})=>t.ledger=ledger);bankSelected.clear();$('bank-bulk-ledger').value='';render();say(`Updated ledger to ${ledger} for ${matches.length} narration-matched transaction(s).`,'ok');});
+  $('bank-bulk-filtered').addEventListener('click',()=>{if(!state)return;const ledger=$('bank-bulk-ledger').value.trim(),q=$('bank-filter-search').value.trim().toLowerCase(),type=$('bank-filter-type').value;if(!q){say('Enter a narration keyword first to avoid updating every transaction.','bad');$('bank-filter-search').focus();return;}if(!ledger){say('Enter a Tally ledger name before applying.','bad');$('bank-bulk-ledger').focus();return;}const matches=state.txns.map((t,i)=>({t,i})).filter(({t})=>(type==='all'||t.type===type)&&String(t.narration ?? '').toLowerCase().includes(q));if(!matches.length){say('No transactions match the narration filter.','bad');return;}matches.forEach(({t})=>t.ledger=ledger);bankSelected.clear();$('bank-bulk-ledger').value='';render();say(`Updated ledger to ${ledger} for ${matches.length} narration-matched transaction(s).`,'ok');});
   function render(){
     const {txns,warnings,stats:s}=state;
     const R=n=>(n===null||n===undefined)?'-':fmt(n);
@@ -1144,12 +1250,16 @@ function buildCsv(txns) {
       ?'&#10007; Possible missing or misread transactions - see the red items below'
       :'&#10003; Reconciled: opening + receipts - payments = closing, and every row\'s balance follows from the previous row'}</div>`;
     h+=`<div class="row" style="align-items:flex-start;gap:28px"><div><table class="recon">
-      <tr><td>Opening balance${s.openingDerived?' <span class="small">(derived from first row)</span>':''}</td><td>${R(s.opening)}</td></tr>
+      <tr><td>Statement opening balance${s.openingDerived?' <span class="small">(derived from first row)</span>':''}</td><td>${R(s.opening)}</td></tr>
+      ${state.tallyOpeningIsOD?`<tr><td><b>Tally OD opening balance</b> <span class="small">(set in bank ledger master)</span></td><td><b>Cr ${R(state.tallyOpeningAmount)}</b></td></tr>`:''}
       <tr><td>+ Receipts (${s.crCount} entries)</td><td>${R(cr)}</td></tr>
       <tr><td>&minus; Payments (${s.drCount} entries)</td><td>${R(dr)}</td></tr>
       <tr><td><b>= Calculated closing balance</b></td><td><b>${R(s.calcClosing)}</b></td></tr>
       <tr><td>Closing balance per statement <span class="small">(${s.closingSource})</span></td><td>${R(s.closingStated)}</td></tr>
       <tr><td><b>Difference</b></td><td>${s.closingDiff===null?'-':`<b class="${Math.abs(s.closingDiff)>0.011?'bad':'ok'}">${R(s.closingDiff)}</b> ${mk(Math.abs(s.closingDiff)<=0.011)}`}</td></tr></table></div>`;
+    if(state.tallyOpeningIsOD){
+      h+=`<div class="small" style="margin-top:8px">OD treatment: enter the opening balance as <b>Cr ${R(state.tallyOpeningAmount)}</b> in the Tally bank ledger. <b>Receipt</b> increases the signed balance (reduces the overdraft); <b>Payment</b> decreases the signed balance (increases the overdraft). The bank voucher XML imports transactions only; it does not change the ledger master's opening balance.</div>`;
+    }
     if(s.checks.length){
       h+=`<div><table class="recon"><tr><th>Statement's own summary</th><th class="num">Statement</th><th class="num">Parsed</th><th></th></tr>`+
         s.checks.map(k=>`<tr><td>${k.label}</td><td class="num">${k.count?k.stated:R(k.stated)}</td><td class="num">${k.count?k.parsed:R(k.parsed)}</td><td>${mk(k.ok)}</td></tr>`).join('')+`</table></div>`;
@@ -1165,8 +1275,8 @@ function buildCsv(txns) {
     for(const w of warnings) if(!/^Statement summary/.test(w)) h+=`<div class="warn">${esc(w)}</div>`;
     $('sum').innerHTML=h+'</div>';
     const typeFilter=$('bank-filter-type').value, search=($('bank-filter-search').value||'').trim().toLowerCase();
-    const visible=txns.map((t,i)=>({t,i})).filter(({t})=>(typeFilter==='all'||t.type===typeFilter)&&(!search||t.narration.toLowerCase().includes(search)));
-    $('tb').innerHTML=visible.map(({t,i})=>`<tr class="${t.gap?'gapr':''}"><td><input type="checkbox" class="bank-row-check" data-i="${i}" ${bankSelected.has(i)?'checked':''}></td><td>${t.sr!=null?t.sr:i+1}</td><td>${fmtDMY(t.date)}</td><td>${esc(t.narration)}${t.gap?`<div class="gapnote">&#9888; balance gap ${t.gap>0?'+':''}${fmt(t.gap)} - transaction(s) likely missing before this row</div>`:''}</td><td class="${t.type==='Cr'?'rec':'pay'}">${t.type==='Cr'?'Receipt':'Payment'}</td><td class="num">${fmt(t.amount)}</td><td class="num">${t.balance===null?'':fmt(t.balance)}</td><td>${t.chq}</td><td><input type="text" data-i="${i}" value="${esc(t.ledger)}"></td></tr>`).join('');
+    const visible=txns.map((t,i)=>({t,i})).filter(({t})=>(typeFilter==='all'||t.type===typeFilter)&&(!search||String(t.narration ?? '').toLowerCase().includes(search)));
+    $('tb').innerHTML=visible.map(({t,i})=>`<tr class="${t.gap?'gapr':''}"><td><input type="checkbox" class="bank-row-check" data-i="${i}" ${bankSelected.has(i)?'checked':''}></td><td>${t.sr!=null?t.sr:i+1}</td><td>${fmtDMY(t.date)}</td><td>${esc(t.narration ?? '')}${t.gap?`<div class="gapnote">&#9888; balance gap ${t.gap>0?'+':''}${fmt(t.gap)} - transaction(s) likely missing before this row</div>`:''}</td><td class="${t.type==='Cr'?'rec':'pay'}">${t.type==='Cr'?'Receipt':'Payment'}</td><td class="num">${fmt(t.amount)}</td><td class="num">${t.balance===null?'':fmt(t.balance)}</td><td>${t.chq}</td><td><input type="text" data-i="${i}" value="${esc(t.ledger)}"></td></tr>`).join('');
     $('tb').querySelectorAll('.bank-row-check').forEach(ch=>ch.onchange=()=>{const i=+ch.dataset.i;ch.checked?bankSelected.add(i):bankSelected.delete(i);updateBankSelectionCount();});
     $('tb').querySelectorAll('input[type="text"]').forEach(inp=>inp.oninput=()=>{state.txns[+inp.dataset.i].ledger=inp.value||($('susp').value||'Suspense');});
     $('bank-select-all').checked=visible.length>0&&visible.every(({i})=>bankSelected.has(i));
