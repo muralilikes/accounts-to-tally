@@ -11,14 +11,6 @@
         "expenses",
         "gst2b"
       ]
-    },
-    {
-      "id": "murali",
-      "password": "12345678",
-      "role": "user",
-      "modules": [
-        "bank"
-      ]
     }
   ]
 }
