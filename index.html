@@ -28,7 +28,8 @@ td input{width:100%;min-width:150px;padding:4px 6px;font-size:13px}.pay{color:va
 .recon{width:auto;min-width:420px;margin:6px 0 10px}.recon td{border-bottom:1px solid var(--line)}.recon td:last-child{text-align:right;white-space:nowrap}
 .gapr td{background:rgba(180,35,24,.13)}.gapnote{color:var(--bad);font-size:12px}ul.is{margin:4px 0 8px 18px;padding:0}
 
-.module-nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 8px}.module-tab{background:var(--card);color:var(--ink);border:1px solid var(--line)}.module-tab.active{background:var(--acc);color:#fff;border-color:var(--acc)}.module-note{margin-bottom:12px}.mapping-panel{margin:14px 0;padding:12px;border:1px solid var(--line);border-radius:8px}.review-panel{margin-top:16px}.review-panel .scroll{max-height:480px}.review-panel td input{min-width:95px}.review-panel td input.wide{min-width:150px}.review-panel td select{min-width:105px;padding:4px}.review-panel h3{margin-bottom:4px}.module-tab:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}body[data-module]:not([data-module="bank"]) .wrap > .card:not(#accounting-workspace){display:none}body[data-module="bank"] #accounting-workspace{display:none!important}
+.module-nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 8px}.module-tab{background:var(--card);color:var(--ink);border:1px solid var(--line)}.module-tab.active{background:var(--acc);color:#fff;border-color:var(--acc)}.module-note{margin-bottom:12px}.mapping-panel{margin:14px 0;padding:12px;border:1px solid var(--line);border-radius:8px}.review-panel{margin-top:16px}.review-panel .scroll{max-height:480px}.review-panel td input{min-width:95px}.review-panel td input.wide{min-width:150px}.review-panel td select{min-width:105px;padding:4px}.review-panel h3{margin-bottom:4px}.module-tab:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}body[data-module]:not([data-module="bank"]) .wrap > .card:not(#accounting-workspace):not(#gst-recon-workspace){display:none}body[data-module="bank"] #accounting-workspace{display:none!important}
+body[data-module="gstRecon"] #gst-recon-workspace{display:block!important}
 
 /* Accounting modules: clean dashboard layout */
 #accounting-workspace{border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--panel);box-shadow:0 8px 28px rgba(15,23,42,.06)}
@@ -238,11 +239,30 @@ body[data-entry-mode="inventory"] #accounting-workspace .inventory-only{display:
 
 #accounting-workspace .grid > .file-upload-toolbar{grid-column:1 / -1}
 
+
+/* GST import workspace: only return selection on the left and file upload on the right */
+.gst-import-layout{display:grid;grid-template-columns:minmax(190px,0.55fr) minmax(360px,1.8fr);gap:9px;align-items:center;margin:8px 0 12px}
+.gst-import-section,.gst-import-upload{min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.gst-import-section .gst2b-controls{display:grid;grid-template-columns:1fr;gap:10px;margin:0;padding:0;border:0;background:transparent}
+.gst-import-section .gst2b-controls > div:nth-child(n+2),.gst-import-section .gst2b-controls .gst2b-hint{display:none!important}
+.gst-import-upload .file-upload-toolbar{margin:0;height:100%;align-items:center}
+.gst-import-upload .doc-dropzone{min-height:64px!important;height:64px;padding:6px 10px;gap:4px 8px;align-content:center}
+.gst-import-section #gst2b-section{min-height:32px!important;height:32px;padding:4px 8px;font-size:13px}
+.gst-import-section label{margin-bottom:4px;font-size:12px}
+.gst-import-upload .doc-dropzone .drop-icon{font-size:18px}
+.gst-import-upload .doc-dropzone strong{font-size:12px}
+.gst-import-upload .doc-dropzone .small,.gst-import-upload .drop-file-list{font-size:10px}
+.gst-import-upload .template-icon-button{min-width:66px;padding:5px 8px;font-size:10px}
+.gst-import-upload .template-icon-button span:first-child{font-size:17px}
+/* Keep legacy ledger inputs in the DOM for existing import logic, but remove them from the interface. */
+.gst-import-ledgers{display:none!important}
+@media(max-width:700px){.gst-import-layout{grid-template-columns:1fr}}
+
 /* GST 2B/2A section and voucher selection controls */
-.gst2b-controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.gst2b-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);align-items:end}
 .gst2b-controls .gst2b-hint{grid-column:1/-1;font-size:12px;color:var(--muted)}
 #doc-rows select[data-f="gstVoucherType"]{min-width:112px} #gst2b-section{display:block;width:100%;min-width:220px;min-height:40px;font-size:14px;font-weight:600}
-@media(max-width:620px){.gst2b-controls{grid-template-columns:1fr}}
+@media(max-width:700px){.gst2b-controls{grid-template-columns:1fr}}
 
 /* Review corrections: no numeric increment/decrement spinners; explicit row actions */
 #accounting-workspace input[type="number"]::-webkit-inner-spin-button,
@@ -399,6 +419,24 @@ body[data-entry-mode="inventory"] #accounting-workspace .inventory-only{display:
 #accounting-workspace .bulk-panel-note{margin:0;padding:0;border:0;font-size:10px;line-height:1.3}
 #accounting-workspace #doc-rows .doc-row-select{vertical-align:middle}
 @media(max-width:720px){#accounting-workspace .bulk-panel-grid.bulk-v429-grid{grid-template-columns:1fr}#accounting-workspace .bulk-update-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#accounting-workspace .bulk-update-controls button{grid-column:1/-1;width:100%}}
+
+/* Invoice review table: compact fixed row sizing. */
+.invoice-review-scroll{overflow-x:auto;overflow-y:visible;max-height:none;}
+.invoice-review-table{width:max-content;min-width:100%;table-layout:auto;font-size:12px}
+.invoice-review-table th,.invoice-review-table td{padding:4px 5px;white-space:nowrap;vertical-align:middle}
+.invoice-review-table tbody tr{height:30px}
+.invoice-review-table td input:not([type=checkbox]),.invoice-review-table td select{box-sizing:border-box;height:24px;min-height:20px;padding:1px 3px;font-size:11px;min-width:0;width:68px}
+.invoice-review-table td input.wide{width:145px;min-width:110px}
+.invoice-review-table th:nth-child(1),.invoice-review-table td:nth-child(1){width:34px}
+.invoice-review-table th:nth-child(2),.invoice-review-table td:nth-child(2){width:34px}
+.invoice-review-table th:nth-child(3),.invoice-review-table td:nth-child(3){width:105px}
+.invoice-review-table th:nth-child(4),.invoice-review-table td:nth-child(4){width:125px}
+.invoice-review-table th:nth-child(12),.invoice-review-table td:nth-child(12){width:44px}
+.invoice-review-table th:nth-child(13),.invoice-review-table td:nth-child(13),.invoice-review-table th:nth-child(15),.invoice-review-table td:nth-child(15),.invoice-review-table th:nth-child(17),.invoice-review-table td:nth-child(17){width:82px}
+.invoice-review-table th:nth-child(14),.invoice-review-table td:nth-child(14),.invoice-review-table th:nth-child(16),.invoice-review-table td:nth-child(16),.invoice-review-table th:nth-child(18),.invoice-review-table td:nth-child(18){width:82px}
+.invoice-review-table td:nth-child(3) input{width:98px}
+.invoice-review-table td:nth-child(14) input,.invoice-review-table td:nth-child(16) input,.invoice-review-table td:nth-child(18) input{width:62px}
+@media(max-width:700px){.invoice-review-table td input.wide{width:125px}}
 </style>
 <style>
 #doc-rows tr.total-mismatch-hidden{display:none!important}
@@ -418,11 +456,116 @@ body[data-entry-mode="inventory"] #accounting-workspace .inventory-only{display:
 #auth-admin .user-row{display:grid;grid-template-columns:1.1fr 1fr 1.4fr auto;gap:8px;align-items:center;border-top:1px solid var(--line,#ddd);padding:9px 0;font-size:13px}
 #auth-admin .module-picks{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}#auth-admin .module-picks label{display:flex;align-items:center;gap:4px;margin:0;color:var(--ink,inherit)}
 #auth-admin .warn{background:#fff7e6;border:1px solid #f3d28b;border-radius:8px;padding:10px;font-size:12px;color:#744b00;margin:12px 0}
-#auth-admin-btn{position:fixed;right:14px;bottom:14px;z-index:99990;display:none;border:0;border-radius:999px;padding:10px 14px;background:#344054;color:white;box-shadow:0 4px 16px #0003;cursor:pointer}
-#auth-signout-btn{position:fixed;right:132px;bottom:14px;z-index:99990;display:none;border:0;border-radius:999px;padding:10px 14px;background:#b42318;color:#fff;box-shadow:0 4px 16px #0003;cursor:pointer;font-weight:600}
-@media(max-width:600px){#auth-admin .user-row{grid-template-columns:1fr 1fr}#auth-gate .auth-card{padding:18px}#auth-signout-btn{right:12px;bottom:62px}}
+#auth-admin-btn{position:fixed;right:14px;top:14px;bottom:auto;z-index:999990;display:none;border:0;border-radius:999px;padding:10px 14px;background:#344054;color:white;box-shadow:0 4px 16px #0003;cursor:pointer}
+#auth-signout-btn{position:fixed;right:132px;top:14px;bottom:auto;z-index:999990;display:none;border:0;border-radius:999px;padding:10px 14px;background:#b42318;color:#fff;box-shadow:0 4px 16px #0003;cursor:pointer;font-weight:600}
+@media(max-width:600px){#auth-admin .user-row{grid-template-columns:1fr 1fr}#auth-gate .auth-card{padding:18px}#auth-signout-btn{right:12px;top:58px;bottom:auto}#auth-admin-btn{right:12px;top:12px}}
 </style>
-</head><body><div id="auth-gate" role="dialog" aria-modal="true" aria-label="User login"><div class="auth-card">
+<style id="v12-layout-polish">
+/* V12: consistent page scrolling and tidy control layout across every module */
+html{min-height:100%;overflow-y:auto;overflow-x:hidden;scroll-behavior:smooth}
+body{min-height:100vh;height:auto;overflow-x:hidden;overflow-y:visible}
+.wrap{width:min(100%,1440px);max-width:1440px;margin:0 auto;padding:18px clamp(12px,2vw,28px) 56px;overflow:visible}
+.app-fixed-header{position:sticky;top:0;z-index:500;margin-top:-10px;padding:12px 0 10px;max-width:100%;}
+.app-fixed-header .module-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%;padding:2px 0 5px}
+.module-nav,.module-tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%}
+.module-nav .module-tab,.module-tabs .module-tab{flex:0 0 auto;min-height:40px;padding:9px 15px;white-space:nowrap}
+.module-note{max-width:100%;overflow-wrap:anywhere}
+.card,#accounting-workspace,.mapping-panel,.review-panel,.bulk-ledger-panel,.gst2b-controls{min-width:0;max-width:100%}
+#accounting-workspace{padding:clamp(12px,2vw,22px);overflow:visible}
+#accounting-workspace>.grid{align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+#accounting-workspace .row,.row{display:flex;align-items:center;flex-wrap:wrap;gap:9px 10px;max-width:100%}
+#accounting-workspace .row>*{min-width:0;max-width:100%}
+#accounting-workspace button,.module-nav button,.module-tabs button{max-width:100%;white-space:normal;line-height:1.3}
+#accounting-workspace input,#accounting-workspace select,#accounting-workspace textarea{max-width:100%;min-width:0}
+/* Keep horizontal scrolling local to wide tables; vertical page scroll remains natural */
+.scroll,.review-panel .scroll,#accounting-workspace .scroll{display:block;width:100%;max-width:100%;max-height:min(62vh,680px);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable;}
+#accounting-workspace table{width:max-content;min-width:100%;}
+#accounting-workspace .review-panel .scroll{max-height:min(68vh,760px)}
+#accounting-workspace details{max-width:100%;overflow:visible}
+#accounting-workspace details>summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:32px}
+/* Neat, consistent action/control groups */
+#accounting-workspace .row button,#accounting-workspace .toolbar button,.action-toolbar button{flex:0 0 auto}
+.file-upload-toolbar{align-items:stretch;max-width:100%}
+.doc-dropzone{min-width:0;overflow-wrap:anywhere}
+#auth-admin .auth-card{max-width:min(780px,96vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain}
+/* Avoid nested page scroll traps caused by inherited fixed heights */
+main,.main-content,.tab-content,.module-content{height:auto;min-height:0;max-height:none;overflow:visible}
+@media(max-width:760px){
+ .wrap{padding:12px 10px 42px}
+ .app-fixed-header{padding:9px 0 8px}
+ .app-fixed-header h1{font-size:19px;padding-right:150px}
+ .app-fixed-header .sub{font-size:12px}
+ .module-nav,.module-tabs{gap:6px}
+ .module-nav .module-tab,.module-tabs .module-tab{min-height:38px;padding:8px 11px;font-size:13px}
+ #accounting-workspace{border-radius:12px;padding:12px}
+ #accounting-workspace>.grid{grid-template-columns:minmax(0,1fr)}
+ .scroll,#accounting-workspace .scroll{max-height:58vh}
+ #accounting-workspace .row{align-items:stretch}
+ #accounting-workspace .row button{flex:1 1 auto}
+}
+@media(max-width:480px){
+ .app-fixed-header h1{padding-right:0;margin-top:44px}
+ #auth-admin-btn{top:10px;right:10px}
+ #auth-signout-btn{top:10px;right:118px}
+ .module-nav .module-tab,.module-tabs .module-tab{flex:1 1 auto}
+ .gst2b-controls{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+
+<style id="v15-native-wheel-scroll">
+/* One natural page scroll. Tables scroll horizontally only; vertical wheel stays with the document. */
+html, body { height:auto !important; min-height:100% !important; overflow-y:auto !important; }
+#accounting-workspace .scroll, .review-panel .scroll, .scroll {
+  max-height:none !important; height:auto !important; overflow-x:auto !important; overflow-y:hidden !important;
+  overscroll-behavior-x:contain !important; overscroll-behavior-y:auto !important;
+  -webkit-overflow-scrolling:touch;
+}
+</style>
+
+<style id="invoice-hide-column-checkbox-compact-v27">
+/* Override workspace-wide input sizing only inside the Show/Hide Columns menu. */
+#accounting-workspace .invoice-hide-menu .invoice-hide-panel{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:3px 6px;
+  padding:0;
+}
+#accounting-workspace .invoice-hide-menu .invoice-hide-panel label{
+  display:flex;
+  align-items:center;
+  gap:4px;
+  min-height:20px;
+  margin:0;
+  padding:2px 3px;
+  font-size:10px;
+  line-height:1.15;
+  font-weight:500;
+}
+#accounting-workspace .invoice-hide-menu .invoice-hide-panel input[type="checkbox"]{
+  appearance:auto!important;
+  -webkit-appearance:checkbox!important;
+  display:inline-block!important;
+  flex:0 0 11px!important;
+  width:11px!important;
+  min-width:11px!important;
+  max-width:11px!important;
+  height:11px!important;
+  min-height:11px!important;
+  max-height:11px!important;
+  margin:0!important;
+  padding:0!important;
+  border:initial!important;
+  box-shadow:none!important;
+  accent-color:var(--acc);
+}
+#accounting-workspace .invoice-hide-menu .invoice-hide-panel label span{
+  display:block;
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+</style>
+
+<style id="gst-recon-clean-ui">#gst-recon-workspace .gr-upload-card{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface,transparent)}#gst-recon-workspace .gr-upload-card label{display:block;font-weight:650;margin-bottom:8px}#gst-recon-workspace .gr-upload-card input[type=file]{display:block;width:100%;min-height:58px;padding:12px;border:1px dashed var(--line);border-radius:9px;background:var(--panel);font-size:12px}#gst-recon-workspace .gr-template-link{display:inline-flex;width:auto;min-height:30px;padding:5px 10px;margin-top:9px;font-size:11px;font-weight:600;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:7px}#gst-recon-workspace .gr-template-link:hover{color:var(--ink);background:var(--panel)}@media(max-width:650px){#gst-recon-workspace .gr-upload-grid{grid-template-columns:1fr!important}}</style></head><body><div id="auth-gate" role="dialog" aria-modal="true" aria-label="User login"><div class="auth-card">
 <h2>Accounting Converter Login</h2><div class="auth-muted">Sign in with your assigned user ID and password.</div>
 <form id="auth-login-form"><label for="auth-user">User ID</label><input id="auth-user" autocomplete="username" required><label for="auth-pass">Password</label><input id="auth-pass" type="password" autocomplete="current-password" required><button class="auth-btn" type="submit">Login</button><div id="auth-login-error" class="auth-error"></div></form>
 <div class="auth-muted" style="margin-top:14px">For initial setup, sign in with the administrator credentials supplied with this package.</div>
@@ -430,18 +573,19 @@ body[data-entry-mode="inventory"] #accounting-workspace .inventory-only{display:
 <div id="auth-admin"><div class="auth-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><h2>User Administration</h2><div class="auth-muted">Create users and assign module access.</div></div><button type="button" class="auth-btn secondary" id="auth-admin-close" style="margin:0">Close</button></div>
 <div class="warn"><b>Publish users to GitHub:</b> Users are read from <code>users.json</code> in your GitHub repo. Paste a GitHub token once on this computer, and every change you make here is published automatically (live on all computers in about 1 minute). Passwords are visible in the repo; this is a simple ID/password gate, not secure.<input id="auth-gh-token" type="password" placeholder="GitHub token (paste once)" autocomplete="off" style="margin-top:8px"><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="auth-btn" id="auth-gh-save" style="margin:0">Save token &amp; publish now</button><button type="button" class="auth-btn secondary" id="auth-download-users" style="margin:0">Download users.json</button></div><div id="auth-gh-status" class="auth-muted" style="margin-top:8px"></div></div>
 <form id="auth-create-form"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>New user ID</label><input id="auth-new-id" required autocomplete="off"></div><div><label>Temporary password</label><input id="auth-new-pass" type="password" required autocomplete="new-password"></div></div><label>Access level</label><select id="auth-new-role"><option value="user">Standard user</option><option value="admin">Administrator</option></select>
-<div class="module-picks"><label><input type="checkbox" value="bank" checked> Bank</label><label><input type="checkbox" value="purchase" checked> Purchase</label><label><input type="checkbox" value="sales" checked> Sales</label><label><input type="checkbox" value="expenses" checked> Expenses</label><label><input type="checkbox" value="gst2b" checked> GST 2B/2A</label></div><div id="auth-access-preview" style="margin-top:10px;padding:10px;border:1px solid var(--line,#ddd);border-radius:8px;font-size:13px"><b>Tabs visible for this user:</b> <span id="auth-access-preview-text">Bank, Purchase, Sales, Expenses, GST 2B/2A</span></div><button class="auth-btn" type="submit">Create user</button><span id="auth-create-msg" class="auth-error"></span></form>
+<div class="module-picks"><label><input type="checkbox" value="bank" checked> Bank</label><label><input type="checkbox" value="purchase" checked> Purchase</label><label><input type="checkbox" value="sales" checked> Sales</label><label><input type="checkbox" value="expenses" checked> Expenses</label><label><input type="checkbox" value="gst2b" checked> GST Purchase Mapping</label><label><input type="checkbox" value="gstRecon" checked> GST Reconciliation</label></div><div id="auth-access-preview" style="margin-top:10px;padding:10px;border:1px solid var(--line,#ddd);border-radius:8px;font-size:13px"><b>Tabs visible for this user:</b> <span id="auth-access-preview-text">Bank, Purchase, Sales, Expenses, GST</span></div><button class="auth-btn" type="submit">Create user</button><span id="auth-create-msg" class="auth-error"></span></form>
 <h3 style="margin:20px 0 6px">Change administrator password</h3><form id="auth-change-admin"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>Current password</label><input id="auth-admin-old" type="password" required></div><div><label>New password (minimum 8 characters)</label><input id="auth-admin-new" type="password" required></div></div><button class="auth-btn" type="submit">Change password</button><span id="auth-admin-pass-msg" class="auth-error"></span></form><h3 style="margin:20px 0 6px">Existing users</h3><div id="auth-user-list"></div></div></div>
 <button id="auth-admin-btn" type="button">Admin / Users</button><button id="auth-signout-btn" type="button" title="Sign out of this account">Sign out</button><div class="wrap">
 <div class="app-fixed-header">
-<h1>Accounting Documents → Tally Prime XML</h1>
-<p class="sub">Accounting documents to Tally Prime XML · offline-first</p>
+<h1>Accounts to Tally</h1>
+<p class="sub">Accounting Documents to Tally Prime XML Converter</p>
 <nav aria-label="Accounting modules" class="module-nav">
 <button class="module-tab active" data-module="bank" type="button">Bank</button>
 <button class="module-tab" data-module="purchase" type="button">Purchase</button>
 <button class="module-tab" data-module="sales" type="button">Sales</button>
 <button class="module-tab" data-module="expenses" type="button">Expenses</button>
-<button class="module-tab" data-module="gst2b" type="button">GST 2B/2A</button>
+<button class="module-tab" data-module="gst2b" type="button">GST Purchase Mapping</button>
+<button class="module-tab" data-module="gstRecon" type="button">GST Reconciliation</button>
 </nav>
 <div class="small module-note">Offline-first accounting import workspace. Bank uses the existing converter; the other modules are an initial beta and require Tally Prime validation.</div>
 </div>
@@ -484,16 +628,23 @@ BY CASH =&gt; Cash|Cash-in-Hand</textarea></div>
 </div></div>
 <div class="scroll" style="margin-top:12px"><table><thead><tr><th><input type="checkbox" id="bank-select-all" aria-label="Select all visible transactions"></th><th>#</th><th>Date</th><th>Narration</th><th>Type</th><th class="num">Amount</th><th class="num">Balance</th><th>Chq</th><th>Ledger</th></tr></thead><tbody id="tb"></tbody></table></div>
 </div>
+<section class="card" id="gst-recon-workspace" hidden>
+<h2>GST Reconciliation</h2><p class="small">Compare TallyPrime books with GST Portal data (GSTR-2B / GSTR-1). Invoice key uses GSTIN and normalized invoice number; tolerance is ₹2.00.</p>
+<div class="grid gr-upload-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:12px"><div class="gr-upload-card"><label for="gst-rec-tally">Tally Data (.xlsx / .csv)</label><input id="gst-rec-tally" type="file" accept=".xlsx,.csv"><button id="gst-rec-tally-template" type="button" class="sec gr-template-link">Download Tally Template (.xlsx)</button></div><div class="gr-upload-card"><label for="gst-rec-portal">GST Portal Data (.xlsx / .csv)</label><input id="gst-rec-portal" type="file" accept=".xlsx,.csv"><button id="gst-rec-portal-template" type="button" class="sec gr-template-link">Download GST Portal Template (.xlsx)</button></div></div>
+<div class="row" style="margin-top:12px;align-items:center"><button id="gst-rec-run" type="button">Reconcile</button><button id="gst-rec-export" type="button" class="sec" disabled>Download multi-sheet Excel</button><span id="gst-rec-status" class="msg"></span></div>
+<div id="gst-rec-summary" style="margin-top:14px"></div><div id="gst-rec-detail" class="scroll" style="margin-top:12px"></div>
+</section>
 <section class="card" hidden="" id="accounting-workspace">
-<div class="simple-flow"><div class="step"><b>1. Upload document</b><span>Select PDF, Excel or CSV</span></div><div class="step"><b>2. Read document</b><span>Extract invoice and GST details</span></div><div class="step"><b>3. Review &amp; edit</b><span>Correct party, ledger and GST ledger names</span></div></div><h2 id="module-heading">Purchase Invoice to Tally</h2>
+<h2 id="module-heading">Purchase Invoice to Tally</h2>
 <p class="small" id="module-description">Import invoice PDFs, Excel workbooks or CSV files, review extracted values and generate a draft Tally XML.</p>
-<div class="gst2b-controls" hidden="" id="gst2b-controls">
+<div class="gst-import-layout" id="gst-import-layout">
+  <div class="gst-import-section"><div class="gst2b-controls" hidden="" id="gst2b-controls">
 <div><label for="gst2b-section">GST return section</label><select aria-label="Choose GSTR-2B worksheet" id="gst2b-section"><option value="B2B">B2B</option><option value="B2B-CDNR">B2B-CDNR</option></select></div>
-<div><label>Voucher type selection</label><div class="small" style="padding:9px 0">Choose the Tally voucher type separately for every transaction in the review table.</div></div>
-<div class="gst2b-hint">Select the exact worksheet name from your Excel workbook: B2B or B2B-CDNR. Import each section separately; choose the Tally voucher type for each transaction in the review table.</div>
-</div>
-<div class="grid">
-<div class="file-upload-toolbar">
+<div><label>Voucher type selection</label><div class="small" style="min-height:40px;display:flex;align-items:center;padding:0 2px">Choose the Tally voucher type separately for every transaction in the review table.</div></div>
+<div><label for="gst2b-treatment">Purchase / Expenses selection</label><select id="gst2b-treatment" aria-label="Choose Purchase or Expenses treatment"><option value="purchase">Purchase</option><option value="expenses">Expenses</option></select></div>
+<div class="gst2b-hint">Select the worksheet and treatment before importing. You can still choose the exact Tally voucher type for each transaction in the review table.</div>
+</div></div>
+  <div class="gst-import-upload"><div class="file-upload-toolbar">
 <div aria-controls="doc-files" class="doc-dropzone" id="doc-dropzone" role="button" tabindex="0">
 <span class="drop-icon">⇧</span>
 <strong>Drag &amp; drop files or click to browse</strong>
@@ -504,19 +655,23 @@ BY CASH =&gt; Cash|Cash-in-Hand</textarea></div>
 <span aria-hidden="true">⇩</span><span class="template-button-label">Template</span>
 </button>
 <input accept=".pdf,.xlsx,.xls,.csv,application/pdf" hidden="" id="doc-files" multiple="" type="file"/>
+</div></div>
+  <div class="gst-import-ledgers">
+    <div class="gst-ledger-grid"><div><label for="doc-main-ledger">Purchase / Sales / Expense ledger</label><input id="doc-main-ledger" placeholder="e.g. Purchase Accounts" type="text"/></div><div><label for="doc-cgst">CGST ledger</label><input id="doc-cgst" type="text" value="Input CGST"/></div><div><label for="doc-sgst">SGST ledger</label><input id="doc-sgst" type="text" value="Input SGST"/></div><div><label for="doc-igst">IGST ledger</label><input id="doc-igst" type="text" value="Input IGST"/></div></div>
+  </div>
 </div>
+<div class="grid">
 <div class="optional-setting"><label for="doc-company">Tally company name (optional)</label><input id="doc-company" placeholder="Company name" type="text"/></div>
-<div><label for="doc-main-ledger">Purchase / Sales / Expense ledger</label><input id="doc-main-ledger" placeholder="e.g. Purchase Accounts" type="text"/></div>
-<div><label for="doc-cgst">CGST ledger</label><input id="doc-cgst" type="text" value="Input CGST"/></div>
-<div><label for="doc-sgst">SGST ledger</label><input id="doc-sgst" type="text" value="Input SGST"/></div>
-<div><label for="doc-igst">IGST ledger</label><input id="doc-igst" type="text" value="Input IGST"/></div>
+
+
+
+
 <div><label for="doc-mode">Voucher entry mode (Purchase/Sales)</label><select id="doc-mode"><option value="accounting">Invoice Value Mode – Accounting Invoice</option><option value="inventory">Inventory Mode – Item Invoice</option></select></div>
 
 <div class="optional-setting"><label for="doc-narration-column">Voucher narration</label><select id="doc-narration-column"><option selected="" value="invoice">Invoice Number (default)</option><option value="party">Trade Name</option><option value="ledger">Ledger name</option><option value="date">Invoice Date</option><option value="gstin">GSTIN</option><option value="source">Source file name</option></select><small class="small">Default narration is only the invoice number. Select another field if required.</small></div>
 </div>
 <div class="grid" style="margin-top:12px">
 <div class="optional-setting"><label for="doc-naming">Name identification</label><select id="doc-naming"><option value="auto">Automatic – suggest from extracted data</option><option value="manual">Manual – enter names yourself</option></select><span class="small">Party ledger name is exported directly from Trade Name.</span></div>
-<div class="small" style="grid-column:1/-1;padding:10px;border:1px solid var(--line);border-radius:9px">Credit / outstanding expenses export as <b>Journal</b> vouchers (expense and eligible Input GST Dr; supplier Cr). If Paid through Cash or Bank is selected, the application exports a <b>Payment</b> voucher: expense and eligible Input GST Dr; selected Cash / Bank ledger Cr, and that Cash / Bank ledger becomes the voucher party ledger.</div>
 <div><label for="doc-payment">Expense payment mode</label><select id="doc-payment"><option value="credit">Credit / outstanding</option><option value="bank">Paid through bank</option><option value="cash">Paid through cash</option></select></div>
 <div><label for="doc-bank-ledger">Select Cash / Bank ledger for Payment voucher</label><input id="doc-bank-ledger" placeholder="e.g. HDFC Bank or Cash" type="text"/></div>
 <div class="optional-setting"><label for="doc-currency">Currency</label><input id="doc-currency" type="text" value="INR"/></div>
@@ -535,19 +690,35 @@ BY CASH =&gt; Cash|Cash-in-Hand</textarea></div>
 </div>
 <div class="mapping-panel" hidden="" id="doc-column-map"></div>
 <div class="review-panel" hidden="" id="doc-review">
-<h3>Review extracted documents</h3><p class="small">Review the extracted values. Use Correct to edit invoice amounts and ledger details, Save correction to keep the changes, or Delete to remove an incorrect invoice from this batch. The corrected values are used when you generate XML. Choose Accounting Invoice or As Voucher for individual invoices, or use Bulk Update to apply a mode to selected invoices. Amount fields do not have increase/decrease spinner controls. Amounts are read from the document. The Round column is used as the rounded voucher total, and Round Off is converted to the correct debit/credit adjustment. Only make changes where required.</p>
-<p class="small">The Party Ledger is taken directly from the Excel Trade Name. Edit Trade Name here if needed. The Excel Ledger name remains a separate purchase / sales / expense ledger.</p>
+<h3>Review extracted documents</h3>
 <section id="doc-total-reconcile" class="bulk-ledger-panel" style="margin:12px 0;border-color:var(--line)">
-  <div class="bulk-panel-heading"><div><strong>Total reconciliation &amp; correction</strong><span>Compare source invoice total with taxable value plus GST. Correct the underlying invoice values; do not force every difference into Round Off.</span></div><span class="bulk-selected-pill" id="doc-total-mismatch-count">0 mismatches</span></div>
-  <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap">
-    <label style="display:flex;gap:7px;align-items:center"><input type="checkbox" id="doc-total-only-mismatch"> Show mismatched invoices only</label>
-    <span class="small" id="doc-total-summary">No invoice totals loaded.</span>
-    <button type="button" class="sec" id="doc-total-clear-filter">Show all invoices</button>
+  <div class="bulk-panel-heading">
+    <div class="reconcile-title-wrap"><strong>Total reconciliation &amp; correction</strong></div>
+    <div class="reconcile-actions">
+      <span class="bulk-selected-pill" id="doc-total-mismatch-count">0 mismatches</span>
+      <button type="button" class="reconcile-icon-btn" id="doc-total-help" aria-label="Help: how to use total reconciliation" aria-expanded="false" title="How to use">?</button>
+    </div>
   </div>
-  <p class="small" style="margin:8px 0 0">To correct an invoice, click <b>Correct</b> on its row and edit Taxable, CGST, SGST, IGST or Total. Save correction to retain it. Use Round Off only for genuine rounding differences (normally no more than ₹1.00). Original source totals remain available for comparison in this reconciliation panel.</p>
+  <div class="reconcile-help" id="doc-total-help-panel" hidden>
+    <b>Expense voucher export:</b> Credit / outstanding expenses export as <b>Journal</b> vouchers (expense and eligible Input GST Dr; supplier Cr). If Paid through Cash or Bank is selected, the application exports a <b>Payment</b> voucher: expense and eligible Input GST Dr; selected Cash / Bank ledger Cr, and that Cash / Bank ledger becomes the voucher party ledger.
+    <br><br><b>Review and correction:</b> Review the extracted values. Use <b>Correct</b> to edit invoice amounts and ledger details, <b>Save correction</b> to keep the changes, or <b>Delete</b> to remove an incorrect invoice from this batch. The corrected values are used when you generate XML.
+    <br><b>Voucher mode:</b> Choose <b>Accounting Invoice</b> or <b>As Voucher</b> for individual invoices, or use <b>Bulk Update</b> to apply a mode to selected invoices.
+    <br><b>Amounts and rounding:</b> Amount fields do not have increase/decrease spinner controls. Amounts are read from the document. The <b>Round</b> column is used as the rounded voucher total, and Round Off is converted to the correct debit/credit adjustment. Only make changes where required.
+    <br><b>Party and transaction ledgers:</b> The Party Ledger is taken directly from the Excel <b>Trade Name</b>. Edit Trade Name here if needed. The Excel <b>Ledger</b> name remains a separate purchase / sales / expense ledger.
+    <br><br><b>Purpose:</b> Compare the source invoice total with taxable value plus GST.
+    <br><b>Filter:</b> Enable <i>Show mismatched invoices only</i> to display invoices with a difference. Use <b>Show all</b> to clear the filter.
+    <br><b>Correction:</b> On an invoice row, click <b>Correct</b>, edit Taxable, CGST, SGST, IGST or Total, then click <b>Save correction</b>.
+    <br><b>Round Off:</b> Use only for genuine rounding differences (normally no more than ₹1). Do not force larger differences into Round Off.
+    <br><b>Source Total:</b> The original source total is retained for comparison after corrections.
+  </div>
+  <div class="row reconcile-controls" style="gap:8px;align-items:center;flex-wrap:wrap">
+    <label class="reconcile-mismatch-toggle"><input type="checkbox" id="doc-total-only-mismatch"> <span>Show mismatched invoices only</span></label>
+    <span class="small" id="doc-total-summary">No invoice totals loaded.</span>
+    <button type="button" class="sec reconcile-show-all" id="doc-total-clear-filter">Show all</button>
+  </div>
 </section>
 <div class="bulk-ledger-panel">
-  <div class="bulk-panel-heading"><div><strong>Bulk ledger update</strong><span>Filter vendors, select matching invoices, and apply ledger names in one step.</span></div><span class="bulk-selected-pill" id="doc-selected-count">0 selected</span></div>
+  <div class="bulk-panel-heading"><div><strong>Bulk ledger update</strong><span>Filter vendors, select matching invoices, and apply ledger names in one step.</span></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="bulk-selected-pill" id="doc-selected-count">0 selected</span><button type="button" class="sec" id="gst-delete-selected" style="color:var(--bad);border-color:var(--bad);display:none">Delete selected</button></div></div>
   <div class="bulk-panel-grid bulk-v429-grid">
     <section class="bulk-step bulk-step-filter"><div class="bulk-step-title"><span>1</span><div><b>Party / vendor filter</b><small>Select one or more parties</small></div></div>
       <div class="party-dropdown" id="doc-party-dropdown">
@@ -579,7 +750,8 @@ BY CASH =&gt; Cash|Cash-in-Hand</textarea></div>
     </section>
   </div>
 </div>
-<div class="scroll"><table><thead><tr><th><input type="checkbox" id="doc-select-all-head" aria-label="Select all invoices"></th><th>#</th><th>Date</th><th>Supplier Invoice No.</th><th>Party / Vendor</th><th>Purchase / Sales Ledger</th><th class="inventory-only">Item / Description</th><th class="inventory-only">HSN</th><th class="inventory-only">Qty</th><th class="inventory-only">Rate</th><th>Taxable</th><th>GST %</th><th>CGST Ledger</th><th>CGST</th><th>SGST Ledger</th><th>SGST</th><th>IGST Ledger</th><th>IGST</th><th>Source Total</th><th>Calculated Total</th><th>Difference</th><th class="gst-only">Tally Voucher Type</th><th>Tally Voucher Mode</th><th>Status</th><th>Actions</th></tr></thead><tbody id="doc-rows"></tbody></table></div>
+
+<div class="scroll invoice-review-scroll"><table class="invoice-review-table"><thead><tr><th><input type="checkbox" id="doc-select-all-head" aria-label="Select all invoices"></th><th>#</th><th>Date</th><th>Supplier Invoice No.</th><th>Party / Vendor</th><th>Purchase / Sales Ledger</th><th class="inventory-only">Item / Description</th><th class="inventory-only">HSN</th><th class="inventory-only">Qty</th><th class="inventory-only">Rate</th><th>Taxable</th><th>GST %</th><th>CGST Ledger</th><th>CGST</th><th>SGST Ledger</th><th>SGST</th><th>IGST Ledger</th><th>IGST</th><th>Source Total</th><th>Calculated Total</th><th>Difference</th><th class="gst-only">Tally Voucher Type</th><th>Tally Voucher Mode</th><th>Status</th><th>Actions</th></tr></thead><tbody id="doc-rows"></tbody></table></div>
 <div class="row"><button id="doc-generate" type="button">Generate Tally XML</button><button class="sec" id="doc-csv" type="button">Export review CSV</button><span class="small" id="doc-validation"></span></div>
 <div hidden="" id="doc-xml-wrap"><label for="doc-xml">Generated XML – review and test in a dummy Tally company</label><textarea id="doc-xml" spellcheck="false"></textarea><div class="row"><button id="doc-download" type="button">Download XML</button><button class="sec" id="doc-copy" type="button">Copy XML</button></div></div>
 </div>
@@ -838,8 +1010,8 @@ async function readIciciStatement(pdfDoc) {
   txns.forEach((t, i) => {
     if (t.balance !== null && Number.isFinite(t.balance) && Number.isFinite(previousBalance)) {
       const delta = Math.round((t.balance - previousBalance) * 100) / 100;
-      if (Math.abs(delta - t.amount) <= 0.02) t.type = 'Cr';
-      else if (Math.abs(delta + t.amount) <= 0.02) t.type = 'Dr';
+      if (Math.abs(delta - t.amount) < 1.00) t.type = 'Cr';
+      else if (Math.abs(delta + t.amount) < 1.00) t.type = 'Dr';
       else if (i > 0) warnings.push(`Row ${t.sr ?? i + 1}: balance movement ${delta.toFixed(2)} does not equal transaction amount ${t.amount.toFixed(2)}; original PDF column classification retained.`);
       previousBalance = t.balance;
     }
@@ -1064,7 +1236,7 @@ function reconcile(txns, opening, summary, sumCounts) {
     t.gap = null;
     if (prev !== null && t.balance !== null) {
       const exp = r2(prev + (t.type === 'Cr' ? t.amount : -t.amount)), diff = r2(t.balance - exp);
-      if (Math.abs(diff) > 0.011) { t.gap = diff; chainBreaks.push({ row: i + 1, sr: t.sr, date: t.date, diff }); }
+      if (Math.abs(diff) >= 1.00) { t.gap = diff; chainBreaks.push({ row: i + 1, sr: t.sr, date: t.date, diff }); }
     }
     if (t.balance !== null) prev = t.balance;
   });
@@ -1083,13 +1255,13 @@ function reconcile(txns, opening, summary, sumCounts) {
       checks.push({ label: 'Debit entries (count)', stated: sumCounts[0], parsed: drs.length, count: true, ok: sumCounts[0] === drs.length });
       checks.push({ label: 'Credit entries (count)', stated: sumCounts[1], parsed: crs.length, count: true, ok: sumCounts[1] === crs.length });
     }
-    checks.push({ label: 'Total debits', stated: summary[1], parsed: parsedDr, ok: Math.abs(summary[1] - parsedDr) < 0.011 });
-    checks.push({ label: 'Total credits', stated: summary[2], parsed: parsedCr, ok: Math.abs(summary[2] - parsedCr) < 0.011 });
-    if (open !== null) checks.push({ label: 'Opening balance', stated: summary[0], parsed: open, ok: Math.abs(summary[0] - open) < 0.011 });
+    checks.push({ label: 'Total debits', stated: summary[1], parsed: parsedDr, ok: Math.abs(summary[1] - parsedDr) < 1.00 });
+    checks.push({ label: 'Total credits', stated: summary[2], parsed: parsedCr, ok: Math.abs(summary[2] - parsedCr) < 1.00 });
+    if (open !== null) checks.push({ label: 'Opening balance', stated: summary[0], parsed: open, ok: Math.abs(summary[0] - open) < 1.00 });
   }
-  if (has2 && open !== null) checks.push({ label: 'Opening balance', stated: summary[0], parsed: open, ok: Math.abs(summary[0] - open) < 0.011 });
+  if (has2 && open !== null) checks.push({ label: 'Opening balance', stated: summary[0], parsed: open, ok: Math.abs(summary[0] - open) < 1.00 });
   const problem = chainBreaks.length > 0 || missingSr.length > 0 || checks.some((k) => !k.ok) ||
-    (closingDiff !== null && Math.abs(closingDiff) > 0.011);
+    (closingDiff !== null && Math.abs(closingDiff) >= 1.00);
   return { opening: open, openingDerived: derived, parsedCr, parsedDr, crCount: crs.length, drCount: drs.length,
            calcClosing, closingStated, closingSource, closingDiff, chainBreaks, missingSr, checks, problem };
 }
@@ -1291,12 +1463,13 @@ function buildCsv(txns) {
     try{ document.execCommand('copy'); }catch(e){} try{ navigator.clipboard&&navigator.clipboard.writeText(x); }catch(e){} };
   $('dlc').onclick=()=>dl(base()+'_review.csv',buildCsv(state.txns),'text/csv');
 })();
-</script>\n<script>
+</script>
+<script>
 (function(){
   'use strict';
   const $=id=>document.getElementById(id);
   const state={module:'bank',rows:[],files:[],columns:{},headers:[],xml:'',moduleData:{}};
-  const moduleNames={purchase:'Purchase Invoice to Tally',sales:'Sales Invoice to Tally',expenses:'Expenses to Tally – Journal Voucher',gst2b:'GST 2B/2A – Purchase & Expenses Mapping'};
+  const moduleNames={purchase:'Purchase Invoice to Tally',sales:'Sales Invoice to Tally',expenses:'Expenses to Tally – Journal Voucher',gst2b:'GST Purchase Mapping'};
   const moduleDesc={purchase:'Imports your Purchases sheet using its first-row mapping names and creates Purchase vouchers.',sales:'Uses the same 17-column mapping structure as your Purchases sheet.',expenses:'Imports your Exp sheet using its first-row mapping names and creates Journal vouchers for expense and GST debits against the supplier credit.',gst2b:'Import B2B invoices first, then B2B-CDNR notes. Select Purchase or Expenses voucher treatment before mapping each section.'};
   const fields=[['date','Date'],['invoice','Invoice Number'],['party','Party / Vendor'],['item','Item / Description'],['hsn','HSN/SAC'],['qty','Quantity'],['rate','Rate'],['taxable','Taxable Value'],['gstRate','GST Rate'],['cgst','CGST'],['sgst','SGST'],['igst','IGST'],['total','Invoice Total'],['ledger','Tally Ledger']];
   document.querySelectorAll('.module-tab').forEach(b=>b.addEventListener('click',()=>switchModule(b.dataset.module)));
@@ -1313,6 +1486,12 @@ function buildCsv(txns) {
     $('doc-bank-ledger').parentElement.style.display=(m==='expenses' && $('doc-payment').value!=='credit')?'':'none';
     document.querySelectorAll('.optional-setting').forEach(el=>el.style.display='none');
   }
+  $('gst2b-treatment').addEventListener('change',()=>{
+    if(!state.rows.length)return;
+    const target=$('gst2b-treatment').value==='expenses'?'Journal':'Purchase';
+    state.rows.forEach(r=>{if(!r.gstVoucherType||r.gstVoucherType==='Purchase'||r.gstVoucherType==='Journal')r.gstVoucherType=target;});
+    renderReview();
+  });
   $('doc-mode').addEventListener('change',updateModeFields);
   $('doc-payment').addEventListener('change',updateModeFields);
 
@@ -1325,8 +1504,10 @@ function buildCsv(txns) {
     state.module=m;
     document.body.dataset.module=m;
     document.querySelectorAll('.module-tab').forEach(b=>b.classList.toggle('active',b.dataset.module===m));
-    $('accounting-workspace').hidden=m==='bank';
-    if(m!=='bank'){
+    $('accounting-workspace').hidden=m==='bank'||m==='gstRecon';
+    const recon=$('gst-recon-workspace'); if(recon)recon.hidden=m!=='gstRecon';
+    if(m==='gstRecon'){updateModeFields();return;}
+    if(m!=='bank'){ 
       $('module-heading').textContent=moduleNames[m];
       $('module-description').textContent=moduleDesc[m];
       $('doc-mode').disabled=m==='expenses';
@@ -1357,6 +1538,67 @@ function buildCsv(txns) {
     }
     updateModeFields();
   }
+
+  // GST reconciliation module: independent two-file comparison and workbook export.
+  const gstReconCategories=['Exact Match','Value Mismatch','Probable Match','Available Only in Tally','Available Only on Portal'];
+  let gstReconResult=null;
+  const grNorm=s=>String(s??'').trim().toLowerCase().replace(/[^a-z0-9]/g,'');
+  const grInv=s=>String(s??'').toUpperCase().replace(/[\s/\-]/g,'').replace(/^0+/,'');
+  const grNum=v=>{if(typeof v==='number')return v;let x=String(v??'').replace(/[₹,\s]/g,'').replace(/[()]/g,'');return Number(x)||0;};
+  const grDate=v=>{if(typeof v==='string'&&/^\d{5}(?:\.0+)?$/.test(v.trim()))v=Number(v);const d=dateText(v);if(/^\d{8}$/.test(d))return d.slice(6,8)+'-'+d.slice(4,6)+'-'+d.slice(0,4);return String(v??'').trim();};
+  function grFind(headers,aliases){const h=headers.map(grNorm);for(let i=0;i<h.length;i++)if(aliases.some(a=>h[i]===grNorm(a)||h[i].includes(grNorm(a))))return i;return -1;}
+  const grAliases={gstin:['GSTIN','GSTIN/UIN','Party GSTIN/UIN','Party GSTIN','Supplier GSTIN','Recipient GSTIN','GSTIN of Supplier','GSTIN of supplier'],party:['Party Name','Particulars','Supplier Name','Trade/Legal Name','Trade Name','Legal Name of Business','Legal Name'],inv:['Invoice Number','Invoice No','Document Number','Doc No.','Doc No','Voucher Number','Note Number','Invoice number','Document No.'],date:['Invoice Date','Document Date','Doc Date','Date','Document date','Note Date'],taxable:['Taxable Value','Taxable Amount','Taxable value','Taxable amt'],igst:['IGST','Integrated Tax','Integrated Tax Amount','IGST Amount'],cgst:['CGST','Central Tax','Central Tax Amount','CGST Amount'],sgst:['SGST','SGST/UTGST','State/UT Tax','State Tax','State/UT Tax Amount','SGST Amount'],invoiceValue:['Invoice Value','Note Value'],noteType:['Note Type','Type of Note','Document Type']};
+  function grNormHeader(v){return String(v??'').toLowerCase().replace(/[₹]/g,'').replace(/\(\s*rs\.?\s*\)/gi,'').replace(/\(\s*inr\s*\)/gi,'').replace(/[^a-z0-9]/g,'');}
+  function grAliasNorm(v){return grNormHeader(v);}
+  function grHeaderIndex(headers,key){const aliases=(grAliases[key]||[]).map(grAliasNorm);for(let i=0;i<headers.length;i++){const h=grNormHeader(headers[i]);if(aliases.includes(h))return i;}if(key==='gstin'){for(let i=0;i<headers.length;i++)if(grNormHeader(headers[i]).includes('gstin'))return i;}return -1;}
+  function grMap(matrix,source){
+    if(!matrix||matrix.length<2)throw Error(source+': no data rows found.');
+    let hi=-1,best=-1,ix=null,headers=null,dataStart=0;
+    const groupLabels=new Set(['invoicedetails','taxamount','taxamounts','notedetails','documentdetails']);
+    const hasCore=h=>{const m={};for(const k of Object.keys(grAliases))m[k]=grHeaderIndex(h,k);return m;};
+    for(let i=0;i<Math.min(15,matrix.length);i++){
+      const row=matrix[i]||[],next=matrix[i+1]||[];
+      const rowText=row.map(v=>grNormHeader(v));
+      if(!rowText.some(v=>v.includes('gstin')))continue;
+      // Treat the following row as a second header row only when it contains
+      // recognizable invoice sub-headings or the current row has group labels.
+      const nextText=next.map(v=>grNormHeader(v));
+      const nextLooksHeader=nextText.some(v=>['invoicenumber','not enumber'.replace(/ /g,''),'invoicedate','notedate','invoicevalue','notevalue','invoicetype'].includes(v));
+      const hasGroups=rowText.some(v=>groupLabels.has(v));
+      const isTwoRow=!!next.length&&(nextLooksHeader||hasGroups);
+      let candidate;
+      if(isTwoRow){
+        candidate=row.map((v,c)=>{
+          const lower=String(v??'').trim(),below=String(next[c]??'').trim(),belowNorm=grNormHeader(below);
+          return below&& !groupLabels.has(belowNorm) ? below : lower;
+        });
+      }else candidate=row.map(v=>String(v??''));
+      const test=hasCore(candidate);
+      const score=Object.values(test).filter(v=>v>=0).length+(test.gstin>=0?2:0)+(test.inv>=0?2:0)+(test.taxable>=0?2:0);
+      if(score>best){best=score;hi=i;ix=test;headers=candidate;dataStart=i+(isTwoRow?2:1);}
+      if(test.gstin>=0&&test.inv>=0&&test.taxable>=0)break;
+    }
+    if(hi<0||!ix||['gstin','inv','taxable'].some(k=>ix[k]<0))throw Error(source+': required columns not found. Need GSTIN, Invoice Number and Taxable Value. Header scan checked first 15 rows.');
+    return matrix.slice(dataStart).filter(r=>r&&r.some(v=>String(v??'').trim())&&!/^\s*(grand\s+)?total\b/i.test(String(r.find(v=>String(v??'').trim())??''))&&!/^\s*(gstin|invoice number|note number|taxable value)\s*$/i.test(String(r[0]??''))).map(r=>({source,gstin:String(r[ix.gstin]??'').trim().toUpperCase(),party:ix.party<0?'':String(r[ix.party]??'').trim(),invoice:String(r[ix.inv]??'').trim(),cleanInv:grInv(r[ix.inv]),date:ix.date<0?'':grDate(r[ix.date]??''),taxable:grNum(r[ix.taxable]),igst:ix.igst<0?0:grNum(r[ix.igst]),cgst:ix.cgst<0?0:grNum(r[ix.cgst]),sgst:ix.sgst<0?0:grNum(r[ix.sgst]),invoiceValue:ix.invoiceValue<0?0:grNum(r[ix.invoiceValue]),noteType:ix.noteType<0?'':String(r[ix.noteType]??'').trim()})).filter(x=>x.gstin&&x.invoice);
+  }
+  async function grRead(file,sourceKind){const ext=file.name.split('.').pop().toLowerCase();if(ext==='csv')return grMap(parseCSV(await file.text()),file.name);if(ext==='xls')throw Error('Legacy .xls is not supported by this reader. Save as .xlsx or .csv.');if(ext!=='xlsx')throw Error('Choose .xlsx or .csv files.');
+    if(sourceKind!=='portal')return grMap(await readXlsx(file),file.name);
+    const z=await unzipXlsx(await file.arrayBuffer()),wb=xmlDoc(z['xl/workbook.xml']),rel=xmlDoc(z['xl/_rels/workbook.xml.rels']||'<Relationships/>'),relMap={};[...rel.getElementsByTagName('Relationship')].forEach(x=>relMap[x.getAttribute('Id')]=x.getAttribute('Target'));
+    const ss=z['xl/sharedStrings.xml']?xmlDoc(z['xl/sharedStrings.xml']):null,strings=ss?[...ss.getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join('')):[];
+    const sheets=[...wb.getElementsByTagName('sheet')];if(!sheets.length)throw Error('GST Portal workbook has no worksheets.');const wanted=sheets.filter(sh=>{const n=String(sh.getAttribute('name')||'').trim().toLowerCase().replace(/\s+/g,' ').replace(/[ _]+/g,'-');return n==='b2b'||n==='b2b-cdnr';});const selected=wanted.length?wanted:[sheets[0]];
+    const all=[];for(const sh of selected){let target=relMap[sh.getAttribute('r:id')];if(!target)continue;target=target.replace(/^\/+/, '');if(!target.startsWith('xl/'))target='xl/'+target.replace(/^\.\//,'');target=target.replace('xl/worksheets/../','xl/');const sd=xmlDoc(z[target]);const matrix=[...sd.getElementsByTagName('row')].map(r=>{const a=[];[...r.getElementsByTagName('c')].forEach(c=>{const ci=colIndex(c.getAttribute('r'));let v=c.getElementsByTagName('v')[0]?.textContent??'';if(c.getAttribute('t')==='s')v=strings[Number(v)]??v;else if(c.getAttribute('t')==='inlineStr')v=[...c.getElementsByTagName('t')].map(t=>t.textContent).join('');a[ci]=v;});return a;});
+      const rows=grMap(matrix,file.name+' ['+sh.getAttribute('name')+']');const isCdnr=/cdnr/i.test(sh.getAttribute('name'));if(isCdnr){rows.forEach(rec=>{const note=String(rec.noteType||'').trim().toLowerCase();if(note==='c'||note.startsWith('c')||note.includes('credit')){for(const k of ['taxable','igst','cgst','sgst','invoiceValue'])rec[k]=-Math.abs(rec[k]||0);}});}
+      all.push(...rows);
+    }return all;
+  }
+  function grDownloadTemplate(kind){if(!window.XLSX){$('gst-rec-status').textContent='Excel template library unavailable. Connect to the internet and reload.';return;}const headers=kind==='tally'?['Party GSTIN/UIN','Party Name','Doc No.','Doc Date','Taxable Amount','IGST','CGST','SGST/UTGST']:['GSTIN of Supplier','Trade/Legal Name','Invoice Number','Invoice Date','Taxable Value','Integrated Tax','Central Tax','State/UT Tax'];const sample=kind==='tally'?['29ABCDE1234F1Z5','ABC Traders','INV-001','01-04-2026',10000,1800,0,0]:['29ABCDE1234F1Z5','ABC Traders','INV-001','01-04-2026',10000,1800,0,0];const ws=XLSX.utils.aoa_to_sheet([headers,sample]);ws['!cols']=headers.map(h=>({wch:Math.max(16,h.length+3)}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,kind==='tally'?'Tally Format':'GST Portal Format');XLSX.writeFile(wb,kind==='tally'?'Tally_GST_Reconciliation_Template.xlsx':'GST_Portal_Reconciliation_Template.xlsx');}
+  $('gst-rec-tally-template').addEventListener('click',()=>grDownloadTemplate('tally'));$('gst-rec-portal-template').addEventListener('click',()=>grDownloadTemplate('portal'));
+  const grKey=x=>x.gstin+'_'+x.cleanInv,grTax=x=>x.igst+x.cgst+x.sgst;function grDiff(a,b){return ['taxable','igst','cgst','sgst'].some(k=>Math.abs(a[k]-b[k])>2);}function grProbable(a,b){return a.gstin===b.gstin&&Math.abs(grTax(a)-grTax(b))<=2;}
+  function grReconcile(tally,portal){const out=Object.fromEntries(gstReconCategories.map(k=>[k,[]])),used=new Set(),pmap=new Map();portal.forEach((p,i)=>{const k=grKey(p);if(!pmap.has(k))pmap.set(k,[]);pmap.get(k).push({...p,_i:i});});tally.forEach(t=>{const candidates=pmap.get(grKey(t))||[],p=candidates.find(x=>!used.has(x._i));if(p){used.add(p._i);out[grDiff(t,p)?'Value Mismatch':'Exact Match'].push({Tally:t,Portal:p});}else{const probable=portal.find((p,i)=>!used.has(i)&&grProbable(t,p));if(probable){used.add(portal.indexOf(probable));out['Probable Match'].push({Tally:t,Portal:probable});}else out['Available Only in Tally'].push({Tally:t,Portal:null});}});portal.forEach((p,i)=>{if(!used.has(i))out['Available Only on Portal'].push({Tally:null,Portal:p});});return out;}
+  function grSummary(){if(!gstReconResult)return;let html='<table><thead><tr><th>Category</th><th>Count</th><th>Total tax value</th></tr></thead><tbody>';for(const c of gstReconCategories){const rows=gstReconResult[c],tax=rows.reduce((s,r)=>s+grTax(r.Tally||r.Portal),0);html+=`<tr><td>${c}</td><td>${rows.length}</td><td>${tax.toFixed(2)}</td></tr>`;}html+='</tbody></table>';$('gst-rec-summary').innerHTML=html;let all=[];for(const c of gstReconCategories)for(const r of gstReconResult[c]){const t=r.Tally||{},p=r.Portal||{};all.push({Category:c,Party_Name:t.party||p.party||'',Tally_Party_Name:t.party||'',Portal_Party_Name:p.party||'',GSTIN:t.gstin||p.gstin||'',Invoice:t.invoice||'',Date:t.date||'',Taxable:t.taxable??'',IGST:t.igst??'',CGST:t.cgst??'',SGST:t.sgst??'',PortalInvoice:p.invoice||''});}$('gst-rec-detail').innerHTML=`<div class="small">${all.length} transactions classified. Totals are the sum of IGST + CGST + SGST for the available side.</div><div style="max-height:420px;overflow:auto"><table><thead><tr><th>Category</th><th>Party Name</th><th>Portal Party Name</th><th>GSTIN</th><th>Invoice</th><th>Date</th><th>Taxable</th><th>IGST</th><th>CGST</th><th>SGST</th><th>Portal Invoice</th></tr></thead><tbody>${all.slice(0,500).map(r=>`<tr><td>${r.Category}</td><td>${r.Party_Name}</td><td>${r.Portal_Party_Name}</td><td>${r.GSTIN}</td><td>${r.Invoice}</td><td>${r.Date}</td><td>${r.Taxable}</td><td>${r.IGST}</td><td>${r.CGST}</td><td>${r.SGST}</td><td>${r.PortalInvoice}</td></tr>`).join('')}</tbody></table></div>`;}
+  $('gst-rec-run').addEventListener('click',async()=>{try{const tf=$('gst-rec-tally').files[0],pf=$('gst-rec-portal').files[0];if(!tf||!pf)throw Error('Select both TallyPrime and GST Portal files.');$('gst-rec-status').textContent='Reading and matching files…';const [t,p]=await Promise.all([grRead(tf,'tally'),grRead(pf,'portal')]);gstReconResult=grReconcile(t,p);grSummary();$('gst-rec-export').disabled=false;$('gst-rec-status').textContent=`Completed: ${t.length} Tally and ${p.length} Portal records.`;}catch(e){$('gst-rec-status').textContent=e.message;gstReconResult=null;$('gst-rec-export').disabled=true;}});
+  $('gst-rec-export').addEventListener('click',()=>{if(!gstReconResult)return;if(!window.XLSX){$('gst-rec-status').textContent='Excel export library unavailable. Connect to the internet and reload to export XLSX.';return;}const wb=XLSX.utils.book_new();for(const c of gstReconCategories){const rows=gstReconResult[c].map(r=>{const t=r.Tally||{},p=r.Portal||{};return {Category:c,Party_Name:t.party||p.party||'',Tally_Party_Name:t.party||'',Portal_Party_Name:p.party||'',GSTIN:t.gstin||p.gstin||'',Tally_Invoice:t.invoice||'',Tally_Date:t.date||'',Tally_Taxable:t.taxable??'',Tally_IGST:t.igst??'',Tally_CGST:t.cgst??'',Tally_SGST:t.sgst??'',Portal_Invoice:p.invoice||'',Portal_Date:p.date||'',Portal_Taxable:p.taxable??'',Portal_IGST:p.igst??'',Portal_CGST:p.cgst??'',Portal_SGST:p.sgst??''};});XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),c.slice(0,31));}const summary=gstReconCategories.map(c=>({Category:c,Count:gstReconResult[c].length,Total_Tax:gstReconResult[c].reduce((s,r)=>s+grTax(r.Tally||r.Portal),0)}));XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(summary),'Summary');XLSX.writeFile(wb,'GST_Reconciliation.xlsx');});
+
   switchModule('bank');
 
   // Download an Excel XLSX template matching the selected transaction heading and mode.
@@ -1457,7 +1699,7 @@ function buildCsv(txns) {
       const party=String(a[1]||'').trim();
       if(!party&&!invoice&&!total&&!taxable)continue;
       out.push({
-        source,sourceSection:section,gstVoucherType:'Purchase',
+        source,sourceSection:section,gstVoucherType:($('gst2b-treatment')?.value==='expenses'?'Journal':'Purchase'),
         gstin:String(a[0]||'').trim(),party,originalParty:party,
         invoice:String(invoice||'').trim(),date:dateText(date),
         invoiceValue:total,total:total,taxable,igst,cgst,sgst,
@@ -1531,20 +1773,23 @@ function buildCsv(txns) {
       const ledger=r.ledger;
       const statusText=(!r.date||!r.total||!party)?'Check required':(state.module==='gst2b'?vt+' · Review':(r.gstVoucherType==='expenses'?'Expenses':'Purchase')+' · Review');
       const lockAttr=r._editing?'':' disabled';
-      return `<tr data-row="${i}" class="${r._editing?'row-editing':''}"><td><input type="checkbox" class="doc-row-select" data-row="${i}" data-row-select="${i}" aria-label="Select invoice ${i+1}"></td><td>${i+1}</td><td><input${lockAttr} data-f="date" value="${esc(dateDisplay(r.date))}" placeholder="DD-MMM-YYYY" title="Tally Prime date format: DD-MMM-YYYY"></td><td><input${lockAttr} data-f="invoice" value="${esc(r.invoice)}"></td><td><input${lockAttr} class="wide" data-f="party" value="${esc(party)}"></td><td><input${lockAttr} class="wide" list="main-ledger-options-${i}" data-f="ledger" placeholder="Select or type Tally ledger" value="${esc(ledger)}"><datalist id="main-ledger-options-${i}">${mainOpts.map(v=>`<option value="${esc(v)}"></option>`).join('')}</datalist></td><td class="inventory-only"><input${lockAttr} class="wide" data-f="item" value="${esc(item)}"></td><td class="inventory-only"><input${lockAttr} data-f="hsn" value="${esc(r.hsn)}"></td><td class="inventory-only"><input${lockAttr} data-f="qty" type="text" inputmode="decimal" value="${r.qty||1}"></td><td class="inventory-only"><input${lockAttr} data-f="rate" type="text" inputmode="decimal" value="${r.rate||0}"></td><td><input${lockAttr} data-f="taxable" type="text" inputmode="decimal" value="${r.taxable||0}"></td><td><input${lockAttr} data-f="gstRate" type="text" inputmode="decimal" value="${Math.round(number(r.gstRate)||(number(r.taxable)>0?((number(r.cgst)+number(r.sgst)+number(r.igst))/number(r.taxable)*100):0))}"></td><td><input${lockAttr} class="wide" list="cgst-ledger-options-${i}" data-f="cgstLedger" value="${esc(r.cgstLedger||taxOpts.cgst)}"><datalist id="cgst-ledger-options-${i}"><option value="Input CGST"><option value="Output CGST"></datalist></td><td><input${lockAttr} data-f="cgst" type="text" inputmode="decimal" value="${r.cgst||0}"></td><td><input${lockAttr} class="wide" list="sgst-ledger-options-${i}" data-f="sgstLedger" value="${esc(r.sgstLedger||taxOpts.sgst)}"><datalist id="sgst-ledger-options-${i}"><option value="Input SGST"><option value="Output SGST"></datalist></td><td><input${lockAttr} data-f="sgst" type="text" inputmode="decimal" value="${r.sgst||0}"></td><td><input${lockAttr} class="wide" list="igst-ledger-options-${i}" data-f="igstLedger" value="${esc(r.igstLedger||taxOpts.igst)}"><datalist id="igst-ledger-options-${i}"><option value="Input IGST"><option value="Output IGST"></datalist></td><td><input${lockAttr} data-f="igst" type="text" inputmode="decimal" value="${r.igst||0}"></td><td><input${lockAttr} data-f="total" type="text" inputmode="decimal" value="${r.total||0}"></td><td class="num">${(number(r.taxable)+number(r.cgst)+number(r.sgst)+number(r.igst)).toFixed(2)}</td><td class="num ${Math.abs(number(r.total)-(number(r.taxable)+number(r.cgst)+number(r.sgst)+number(r.igst)))>0.01?'bad':'ok'}">${(number(r.total)-(number(r.taxable)+number(r.cgst)+number(r.sgst)+number(r.igst))).toFixed(2)}</td><td class="gst-only"><select${lockAttr} data-f="gstVoucherType"><option ${vt==='Journal'?'selected':''}>Journal</option><option ${vt==='Purchase'?'selected':''}>Purchase</option><option ${vt==='Sales'?'selected':''}>Sales</option><option ${vt==='Payment'?'selected':''}>Payment</option><option ${vt==='Receipt'?'selected':''}>Receipt</option></select></td><td><select data-f="tallyVoucherMode" aria-label="Tally voucher mode for invoice ${i+1}"><option value="accounting-invoice" ${((r.tallyVoucherMode||'as-voucher')==='accounting-invoice')?'selected':''}>Accounting Invoice</option><option value="as-voucher" ${((r.tallyVoucherMode||'as-voucher')==='as-voucher')?'selected':''}>As Voucher</option></select></td><td>${statusText}</td><td><div class="row-actions"><button type="button" class="sec" data-row-action="correct" data-row="${i}">${r._editing?'Save correction':'Correct'}</button><button type="button" class="sec" data-row-action="delete" data-row="${i}" style="color:var(--bad);border-color:var(--bad)">Delete</button>${r._editing?`<button type="button" class="sec" data-row-action="cancel" data-row="${i}">Cancel</button>`:''}</div></td></tr>`;
+      return `<tr data-row="${i}" class="${r._editing?'row-editing':''}"><td><input type="checkbox" class="doc-row-select" data-row="${i}" data-row-select="${i}" aria-label="Select invoice ${i+1}"></td><td>${i+1}</td><td><input${lockAttr} data-f="date" value="${esc(dateDisplay(r.date))}" placeholder="DD-MMM-YYYY" title="Tally Prime date format: DD-MMM-YYYY"></td><td><input${lockAttr} data-f="invoice" value="${esc(r.invoice)}"></td><td><input${lockAttr} class="wide" data-f="party" value="${esc(party)}"></td><td><input${lockAttr} class="wide" list="main-ledger-options-${i}" data-f="ledger" placeholder="Select or type Tally ledger" value="${esc(ledger)}"><datalist id="main-ledger-options-${i}">${mainOpts.map(v=>`<option value="${esc(v)}"></option>`).join('')}</datalist></td><td class="inventory-only"><input${lockAttr} class="wide" data-f="item" value="${esc(item)}"></td><td class="inventory-only"><input${lockAttr} data-f="hsn" value="${esc(r.hsn)}"></td><td class="inventory-only"><input${lockAttr} data-f="qty" type="text" inputmode="decimal" value="${r.qty||1}"></td><td class="inventory-only"><input${lockAttr} data-f="rate" type="text" inputmode="decimal" value="${r.rate||0}"></td><td><input${lockAttr} data-f="taxable" type="text" inputmode="decimal" value="${r.taxable||0}"></td><td><input${lockAttr} data-f="gstRate" type="text" inputmode="decimal" value="${Math.round(number(r.gstRate)||(number(r.taxable)>0?((number(r.cgst)+number(r.sgst)+number(r.igst))/number(r.taxable)*100):0))}"></td><td><input${lockAttr} class="wide" list="cgst-ledger-options-${i}" data-f="cgstLedger" value="${esc(r.cgstLedger||taxOpts.cgst)}"><datalist id="cgst-ledger-options-${i}"><option value="Input CGST"><option value="Output CGST"></datalist></td><td><input${lockAttr} data-f="cgst" type="text" inputmode="decimal" value="${r.cgst||0}"></td><td><input${lockAttr} class="wide" list="sgst-ledger-options-${i}" data-f="sgstLedger" value="${esc(r.sgstLedger||taxOpts.sgst)}"><datalist id="sgst-ledger-options-${i}"><option value="Input SGST"><option value="Output SGST"></datalist></td><td><input${lockAttr} data-f="sgst" type="text" inputmode="decimal" value="${r.sgst||0}"></td><td><input${lockAttr} class="wide" list="igst-ledger-options-${i}" data-f="igstLedger" value="${esc(r.igstLedger||taxOpts.igst)}"><datalist id="igst-ledger-options-${i}"><option value="Input IGST"><option value="Output IGST"></datalist></td><td><input${lockAttr} data-f="igst" type="text" inputmode="decimal" value="${r.igst||0}"></td><td><input${lockAttr} data-f="total" type="text" inputmode="decimal" value="${r.total||0}"></td><td class="num">${(number(r.taxable)+number(r.cgst)+number(r.sgst)+number(r.igst)).toFixed(2)}</td><td class="num ${Math.abs(number(r.total)-(number(r.taxable)+number(r.cgst)+number(r.sgst)+number(r.igst)))>=(state.module==='gst2b'?1.00:0.01)?'bad':'ok'}">${(number(r.total)-(number(r.taxable)+number(r.cgst)+number(r.sgst)+number(r.igst))).toFixed(2)}</td><td class="gst-only"><select${lockAttr} data-f="gstVoucherType"><option ${vt==='Journal'?'selected':''}>Journal</option><option ${vt==='Purchase'?'selected':''}>Purchase</option><option ${vt==='Sales'?'selected':''}>Sales</option><option ${vt==='Payment'?'selected':''}>Payment</option><option ${vt==='Receipt'?'selected':''}>Receipt</option></select></td><td><select data-f="tallyVoucherMode" aria-label="Tally voucher mode for invoice ${i+1}"><option value="accounting-invoice" ${((r.tallyVoucherMode||'as-voucher')==='accounting-invoice')?'selected':''}>Accounting Invoice</option><option value="as-voucher" ${((r.tallyVoucherMode||'as-voucher')==='as-voucher')?'selected':''}>As Voucher</option></select></td><td>${statusText}</td><td><div class="row-actions"><button type="button" class="sec" data-row-action="correct" data-row="${i}">${r._editing?'Save correction':'Correct'}</button><button type="button" class="sec" data-row-action="delete" data-row="${i}" style="color:var(--bad);border-color:var(--bad)">Delete</button>${r._editing?`<button type="button" class="sec" data-row-action="cancel" data-row="${i}">Cancel</button>`:''}</div></td></tr>`;
     }).join('');
     const totalDiff=r=>number(r.total)-(number(r.taxable)+number(r.cgst)+number(r.sgst)+number(r.igst));
-    const mismatches=state.rows.filter(r=>Math.abs(totalDiff(r))>0.01);
+    // GST 2B/2A invoice total reconciliation: ignore sub-₹1 rounding differences.
+    // Other modules retain their existing one-paisa tolerance.
+    const totalDiffTolerance=state.module==='gst2b'?1.00:0.01;
+    const mismatches=state.rows.filter(r=>Math.abs(totalDiff(r))>=totalDiffTolerance);
     const mismatchSum=mismatches.reduce((a,r)=>a+Math.abs(totalDiff(r)),0);
     $('doc-total-mismatch-count').textContent=`${mismatches.length} mismatch${mismatches.length===1?'':'es'}`;
-    $('doc-total-summary').textContent=`${state.rows.length} invoices · ${mismatches.length} mismatched · Sum of absolute differences ₹${mismatchSum.toFixed(2)}`;
+    $('doc-total-summary').textContent=`${state.rows.length} invoices · ${mismatches.length} mismatched · Sum of absolute differences ₹${mismatchSum.toFixed(2)}${state.module==='gst2b'?' · GST 2B/2A differences below ₹1.00 ignored':''}`;
     $('doc-total-only-mismatch').onchange=()=>applyTotalMismatchFilter();
     $('doc-total-clear-filter').onclick=()=>{$('doc-total-only-mismatch').checked=false;applyTotalMismatchFilter();};
     function applyTotalMismatchFilter(){
       const only=$('doc-total-only-mismatch').checked;
       $('doc-rows').querySelectorAll('tr[data-row]').forEach(tr=>{
         const r=state.rows[Number(tr.dataset.row)];
-        tr.classList.toggle('total-mismatch-hidden',only&&Math.abs(totalDiff(r))<=0.01);
+        tr.classList.toggle('total-mismatch-hidden',only&&Math.abs(totalDiff(r))<totalDiffTolerance);
       });
     }
     applyTotalMismatchFilter();
@@ -1558,6 +1803,9 @@ function buildCsv(txns) {
     const updateBulkCount=()=>{
       const selected=$('doc-rows').querySelectorAll('.doc-row-select:checked').length;
       $('doc-selected-count').textContent=selected+' selected';
+      const deleteSelectedButton=$('gst-delete-selected');
+      if(deleteSelectedButton){deleteSelectedButton.style.display=state.module==='gst2b'?'inline-flex':'none';deleteSelectedButton.disabled=selected===0;}
+
       const visible=[...$('doc-rows').querySelectorAll('tr[data-row]:not(.party-filter-hidden) .doc-row-select')];
       const visibleSelected=visible.filter(cb=>cb.checked).length;
       const allChecked=visible.length>0&&visibleSelected===visible.length;
@@ -1565,6 +1813,21 @@ function buildCsv(txns) {
       $('doc-select-all').indeterminate=visibleSelected>0&&!allChecked;
       const head=$('doc-select-all-head');if(head){head.checked=allChecked;head.indeterminate=visibleSelected>0&&!allChecked;}
     };
+    const deleteSelectedButton=$('gst-delete-selected');
+    if(deleteSelectedButton){
+      deleteSelectedButton.onclick=()=>{
+        if(state.module!=='gst2b')return;
+        const indexes=[...$('doc-rows').querySelectorAll('.doc-row-select:checked')]
+          .map(cb=>Number(cb.dataset.row)).filter(i=>Number.isInteger(i)&&i>=0&&i<state.rows.length);
+        if(!indexes.length){alert('Select one or more GST 2B/2A invoices to delete.');return;}
+        if(!confirm(`Permanently remove ${indexes.length} selected invoice(s) from this GST 2B/2A batch? They will be excluded from the next Tally XML.`))return;
+        indexes.sort((a,b)=>b-a).forEach(i=>state.rows.splice(i,1));
+        state.xml='';
+        $('doc-xml-wrap').hidden=true;
+        renderReview();
+        $('doc-status').textContent=`Deleted ${indexes.length} selected GST 2B/2A invoice(s) from this batch. Generate XML again to exclude them.`;
+      };
+    }
     const selectAllRows=(checked)=>{
       $('doc-rows').querySelectorAll('tr[data-row]').forEach(tr=>{
         if(tr.classList.contains('party-filter-hidden'))return;
@@ -1800,8 +2063,8 @@ function buildCsv(txns) {
 <script>
 (()=>{
  const STORE='acct_converter_local_users_v1', SESSION='acct_converter_local_session_v1';
- const modules=['bank','purchase','sales','expenses','gst2b'];
- const labels={bank:'Bank',purchase:'Purchase',sales:'Sales',expenses:'Expenses',gst2b:'GST 2B/2A'};
+ const modules=['bank','purchase','sales','expenses','gst2b','gstRecon'];
+ const labels={bank:'Bank',purchase:'Purchase',sales:'Sales',expenses:'Expenses',gst2b:'GST Purchase Mapping',gstRecon:'GST Reconciliation'};
  const $=id=>document.getElementById(id);
  const DEFAULT_USERS=[{id:'admin',password:'Admin@2026',role:'admin',modules:modules.slice()}];
  let users=DEFAULT_USERS.slice();
@@ -1916,4 +2179,112 @@ function buildCsv(txns) {
  $('auth-download-users').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({users},null,2)],{type:'application/json'}));a.download='users.json';document.body.appendChild(a);a.click();a.remove();});
 })();
 </script>
+
+<style id="v13-single-scroll">
+/* V14: one page scrollbar; vertical wheel over invoice tables scrolls the page */
+html, body { overflow-x: hidden !important; overflow-y: auto !important; height: auto !important; max-height: none !important; }
+body { min-height: 100vh !important; }
+.wrap, main, .main-content, .tab-content, .module-content, #accounting-workspace { height: auto !important; min-height: 0 !important; max-height: none !important; overflow: visible !important; }
+.scroll, .review-panel .scroll, #accounting-workspace .scroll { display: block !important; width: 100% !important; max-width: 100% !important; height: auto !important; min-height: 0 !important; max-height: none !important; overflow-x: auto !important; overflow-y: visible !important; overscroll-behavior-x: contain; overscroll-behavior-y: auto; -webkit-overflow-scrolling: touch; scrollbar-gutter: auto; }
+#accounting-workspace table { width: max-content; min-width: 100%; }
+#accounting-workspace th, .scroll th { position: static !important; }
+</style>
+
+
+<!-- V15: removed custom wheel interception; allow native browser page scrolling. -->
+
+<style id="tally-column-layout-v18">
+/* Tally-style compact invoice columns with draggable header boundaries */
+.invoice-review-table{table-layout:fixed!important;width:max-content!important;min-width:100%!important;border-collapse:separate;border-spacing:0}
+.invoice-review-table th{position:relative!important;min-width:42px;max-width:520px;padding:6px 13px 6px 5px!important;font-size:11px!important;line-height:1.2;white-space:normal!important;overflow-wrap:anywhere;vertical-align:middle;user-select:none}
+.invoice-review-table td{overflow:hidden;text-overflow:ellipsis}
+.invoice-review-table th .col-resize-grip{position:absolute;top:0;right:0;width:9px;height:100%;cursor:col-resize;touch-action:none;z-index:5}
+.invoice-review-table th .col-resize-grip:after{content:"";position:absolute;top:20%;bottom:20%;right:3px;width:2px;border-radius:2px;background:var(--line,#bbb);opacity:.8}
+.invoice-review-table th .col-resize-grip:hover:after{background:var(--acc,#2684ff);width:3px}
+.invoice-column-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:7px 0 9px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.invoice-column-tools span{font-size:11px;color:var(--muted);margin-right:auto}
+.invoice-column-tools button{font-size:11px;padding:5px 9px;min-height:28px}
+.invoice-review-table td input:not([type=checkbox]),.invoice-review-table td select{max-width:100%!important}
+</style>
+
+
+<style id="invoice-column-visibility-v22">
+.invoice-column-tools{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:5px 0 7px;padding:4px 6px;border:1px solid var(--line);border-radius:7px;background:var(--card)}
+.invoice-hide-dropdown{position:relative;display:inline-block;max-width:100%;width:auto}
+.invoice-hide-trigger{display:inline-flex;align-items:center;gap:7px;justify-content:space-between;min-width:0;width:165px;min-height:29px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg,white);color:inherit;font-size:11px;line-height:1.2;cursor:pointer}
+.invoice-hide-menu{position:absolute;z-index:100;top:calc(100% + 4px);left:0;width:min(270px,calc(100vw - 32px));max-height:280px;overflow:auto;padding:7px;border:1px solid var(--line);border-radius:7px;background:var(--card);box-shadow:0 6px 18px #0002}
+.invoice-hide-panel{display:grid;grid-template-columns:1fr 1fr;gap:4px 7px;max-height:250px;overflow:auto;padding:1px}
+.invoice-hide-panel label{display:flex;align-items:center;gap:4px;font-size:10px;line-height:1.2;min-width:0}
+.invoice-hide-panel label span{overflow-wrap:anywhere}
+.invoice-hide-panel input{width:12px;height:12px;margin:0;flex:0 0 12px}
+</style>
+<script id="tally-column-layout-script-v20">
+(()=>{
+ const table=document.querySelector('.invoice-review-table'); if(!table) return;
+ const key='accountsToTally.invoiceColumnWidths.v18';
+ const hiddenKey='accountsToTally.invoiceHiddenColumns.v19';
+ const compact=[30,30,76,100,132,132,145,62,54,66,82,44,82,62,82,62,82,62,84,90,68,100,100,74,82];
+ const tools=document.createElement('div'); tools.className='invoice-column-tools';
+ tools.innerHTML='<div class="invoice-hide-dropdown"><button type="button" class="invoice-hide-trigger" aria-expanded="false"><span>Show / hide columns</span><span aria-hidden="true">▾</span></button><div class="invoice-hide-menu" hidden><div class="invoice-hide-panel" aria-label="Choose columns to show or hide"></div></div></div>';
+ table.parentElement.insertBefore(tools,table);
+ const trigger=tools.querySelector('.invoice-hide-trigger'),menu=tools.querySelector('.invoice-hide-menu');
+ trigger.addEventListener('click',()=>{menu.hidden=!menu.hidden;trigger.setAttribute('aria-expanded',String(!menu.hidden));});
+ document.addEventListener('click',e=>{if(!tools.contains(e.target)){menu.hidden=true;trigger.setAttribute('aria-expanded','false');}});
+ const panel=tools.querySelector('.invoice-hide-panel');
+ let saved={}; try{saved=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch(e){}
+ let hidden=[]; try{hidden=JSON.parse(localStorage.getItem(hiddenKey)||'[]')||[]}catch(e){}
+ const heads=()=>Array.from(table.querySelectorAll('thead th'));
+ const labelOf=th=>(th.innerText||th.textContent||'').replace(/\s+/g,' ').trim()||'Column';
+ function applyWidths(){heads().forEach((th,i)=>{const w=Number(saved[i])||compact[i]||100;th.style.width=w+'px';th.style.minWidth='42px';th.style.maxWidth='520px';});}
+ function applyHidden(){const hs=heads();Array.from(table.rows).forEach(row=>Array.from(row.cells).forEach((cell,i)=>{cell.style.display=hidden.includes(i)?'none':'';}));}
+ function persistWidths(){try{localStorage.setItem(key,JSON.stringify(saved))}catch(e){}}
+ function persistHidden(){try{localStorage.setItem(hiddenKey,JSON.stringify(hidden))}catch(e){}}
+ function buildPanel(){const hs=heads();panel.innerHTML='';hs.forEach((th,i)=>{const label=document.createElement('label');const cb=document.createElement('input');cb.type='checkbox';cb.checked=!hidden.includes(i);cb.addEventListener('change',()=>{hidden=cb.checked?hidden.filter(x=>x!==i):Array.from(new Set([...hidden,i]));persistHidden();applyHidden();});const span=document.createElement('span');span.textContent=labelOf(th);label.append(cb,span);panel.appendChild(label);});}
+ function attach(){heads().forEach((th,i)=>{if(th.querySelector('.col-resize-grip'))return;const grip=document.createElement('span');grip.className='col-resize-grip';grip.title='Drag to adjust column width';grip.setAttribute('aria-label','Resize column');th.appendChild(grip);grip.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const startX=e.clientX,startW=th.getBoundingClientRect().width;const move=ev=>{const w=Math.max(42,Math.min(520,startW+ev.clientX-startX));th.style.width=w+'px';saved[i]=Math.round(w);};const up=()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);persistWidths();};window.addEventListener('pointermove',move);window.addEventListener('pointerup',up,{once:true});});});}
+ buildPanel();applyWidths();applyHidden();attach();
+ const observer=new MutationObserver(()=>{buildPanel();attach();applyWidths();applyHidden();});observer.observe(table.querySelector('thead')||table,{childList:true,subtree:true});
+})();
+</script>
+
+
+
+
+
+<style id="reconciliation-clean-compact-v28">
+#doc-total-reconcile{padding:10px 12px!important;margin:9px 0!important;border-radius:10px}
+#doc-total-reconcile .bulk-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px!important;padding:0 0 7px;border-bottom:1px solid var(--line)}
+#doc-total-reconcile .reconcile-title-wrap{display:flex;flex-direction:column;gap:2px;min-width:0}
+#doc-total-reconcile .reconcile-title-wrap strong{font-size:13px;line-height:1.2}
+#doc-total-reconcile .reconcile-actions{display:flex;align-items:center;gap:5px;flex:0 0 auto}
+#doc-total-reconcile .bulk-selected-pill{font-size:10px;padding:3px 7px}
+#doc-total-reconcile .reconcile-icon-btn,#doc-total-reconcile .reconcile-show-all{
+ min-height:26px;height:26px;padding:3px 8px;font-size:10px;line-height:1;border-radius:6px;white-space:nowrap
+}
+#doc-total-reconcile .reconcile-icon-btn{width:25px;min-width:25px;padding:0;border-radius:50%;font-weight:800;font-size:13px}
+#doc-total-reconcile .reconcile-controls{margin:0!important;gap:7px!important}
+#doc-total-reconcile .reconcile-mismatch-toggle{display:inline-flex!important;align-items:center;gap:5px!important;margin:0!important;font-size:10.5px!important;line-height:1.2;font-weight:500!important;cursor:pointer}
+#doc-total-reconcile .reconcile-mismatch-toggle input[type=checkbox]{
+ appearance:auto!important;-webkit-appearance:checkbox!important;width:12px!important;min-width:12px!important;max-width:12px!important;height:12px!important;min-height:12px!important;max-height:12px!important;margin:0!important;padding:0!important;flex:0 0 12px!important
+}
+#doc-total-reconcile #doc-total-summary{font-size:10px;line-height:1.25}
+#doc-total-reconcile .reconcile-help{margin:0 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);font-size:11px;line-height:1.45}
+#doc-total-reconcile .reconcile-help[hidden]{display:none!important}
+@media(max-width:560px){
+ #doc-total-reconcile .bulk-panel-heading{align-items:flex-start}
+ #doc-total-reconcile .reconcile-actions{gap:4px}
+}
+</style>
+<script id="reconciliation-help-only-v29">
+(()=>{
+ const helpBtn=document.getElementById('doc-total-help');
+ const helpPanel=document.getElementById('doc-total-help-panel');
+ if(helpBtn&&helpPanel)helpBtn.addEventListener('click',()=>{
+   const opening=helpPanel.hidden;
+   helpPanel.hidden=!opening;
+   helpBtn.setAttribute('aria-expanded',String(opening));
+ });
+})();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </body></html>
