@@ -2,3 +2,4 @@ users.json
 wrangler.jsonc
 src/
 package.json
+schema.sql
