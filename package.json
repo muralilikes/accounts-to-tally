@@ -5,9 +5,10 @@
   "private": true,
   "scripts": {
     "deploy": "wrangler deploy",
+    "preview": "wrangler preview",
     "dev": "wrangler dev"
   },
   "devDependencies": {
-    "wrangler": "^4.0.0"
+    "wrangler": "^4.135.0"
   }
 }
