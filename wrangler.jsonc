@@ -1,0 +1,19 @@
+
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "accounts-to-tally",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-06",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "accounts-to-tally-users",
+      "database_id": "8f0b2309-ca72-4891-baee-1184cf0c6ea6"
+    }
+  ]
+}
