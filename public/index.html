@@ -2,7 +2,7 @@
 
 <html lang="en"><head><meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
-<title>Bank Statement PDF to Tally XML (offline)</title>
+<title>Accounts to Tally — v48 API Authentication</title>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--ink:#1c2230;--mute:#667085;--line:#e3e6ec;--acc:#1f6feb;--ok:#127a3d;--bad:#b42318}
 @media (prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1b2029;--ink:#e8ebf1;--mute:#98a2b3;--line:#2b3240;--acc:#5b9dff;--ok:#4cc38a;--bad:#ff7b72}}
@@ -581,13 +581,13 @@ html, body { height:auto !important; min-height:100% !important; overflow-y:auto
 </head><body><div id="auth-gate" role="dialog" aria-modal="true" aria-label="User login"><div class="auth-card">
 <h2>Accounting Converter Login</h2><div class="auth-muted">Sign in with your assigned user ID and password.</div>
 <form id="auth-login-form"><label for="auth-user">User ID</label><input id="auth-user" autocomplete="username" required><label for="auth-pass">Password</label><input id="auth-pass" type="password" autocomplete="current-password" required><button class="auth-btn" type="submit">Login</button><div id="auth-login-error" class="auth-error"></div></form>
-<div class="auth-muted" style="margin-top:14px">Sign in using the administrator account created through the one-time secure setup endpoint.</div>
+<div class="auth-muted" style="margin-top:14px">For initial setup, sign in with the administrator credentials supplied with this package.</div>
 </div></div>
 <div id="auth-admin"><div class="auth-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><h2>User Administration</h2><div class="auth-muted">Create users and assign module access.</div></div><button type="button" class="auth-btn secondary" id="auth-admin-close" style="margin:0">Close</button></div>
-<div class="warn"><b>Secure user management:</b> User accounts and password hashes are stored in Cloudflare D1. Passwords are never published in the website files. Only an authenticated administrator can create users.</div>
-<form id="auth-create-form"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>New user ID</label><input id="auth-new-id" required autocomplete="off"></div><div><label>Temporary password</label><input id="auth-new-pass" type="password" required autocomplete="new-password"></div></div><label>Access level</label><select id="auth-new-role"><option value="user">Standard user</option><option value="admin">Administrator</option></select>
-<div class="module-picks"><label><input type="checkbox" value="bank" checked> Bank</label><label><input type="checkbox" value="purchase" checked> Purchase</label><label><input type="checkbox" value="sales" checked> Sales</label><label><input type="checkbox" value="expenses" checked> Expenses</label><label><input type="checkbox" value="gst2b" checked> GST Purchase Mapping</label><label><input type="checkbox" value="gstRecon" checked> GST Reconciliation</label></div><div id="auth-access-preview" style="margin-top:10px;padding:10px;border:1px solid var(--line,#ddd);border-radius:8px;font-size:13px"><b>Tabs visible for this user:</b> <span id="auth-access-preview-text">Bank, Purchase, Sales, Expenses, GST</span></div><button class="auth-btn" type="submit">Create user</button><span id="auth-create-msg" class="auth-error"></span></form>
-<h3 style="margin:20px 0 6px">Existing users</h3><div id="auth-user-list"></div></div></div>
+<div class="warn"><b>Administrator controls are managed by the secure Accounts to Tally API.</b> The legacy browser-based user editor has been disabled. User creation and permission changes must be performed through server-authorized API routes.</div></div>
+
+<h3 style="margin:20px 0 6px">Activity Logs – Central Storage</h3><div class="auth-muted">Paste your Google Apps Script Web App URL. Activity records include user ID, IP address and approximate location, module, action and browser/device. Inform users that this audit logging is enabled.</div><input id="auth-log-webhook" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="margin-top:8px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><button type="button" class="auth-btn" id="auth-log-webhook-save" style="margin:0">Save Log Webhook URL</button><span id="auth-log-webhook-status" class="auth-muted"></span></div>
+<h3 style="margin:20px 0 6px">Change administrator password</h3><h3 style="margin:20px 0 6px">Existing users</h3><div id="auth-user-list"></div></div></div>
 <button id="auth-admin-btn" type="button">Admin / Users</button><button id="auth-signout-btn" type="button" title="Sign out of this account">Sign out</button><div class="wrap">
 <div class="app-fixed-header">
 <h1>Accounts to Tally</h1>
@@ -2076,89 +2076,94 @@ function buildCsv(txns) {
   }
   function download(name,text,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type}));a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   function exportCSV(){const cols=['date','invoice','party','ledger','item','hsn','qty','rate','taxable','gstRate','cgst','sgst','igst','total'];const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const out=[cols.join(',')];state.rows.forEach(r=>out.push(cols.map(k=>q(r[k])).join(',')));download(state.module+'_review.csv','\ufeff'+out.join('\r\n'),'text/csv');}
-  updateTallyVoucherModeVisibility();
+  if (typeof updateTallyVoucherModeVisibility === "function") updateTallyVoucherModeVisibility();
   initTemplates();
 })();
 </script>
-<script id="d1-authentication-v1">
+<script id="v48-api-auth-client">
 (()=>{
  'use strict';
  const SESSION='acct_converter_local_session_v1';
- const MODULES=['bank','purchase','sales','expenses','gst2b','gstRecon'];
- const LABELS={bank:'Bank',purchase:'Purchase',sales:'Sales',expenses:'Expenses',gst2b:'GST Purchase Mapping',gstRecon:'GST Reconciliation'};
+ const modules=['bank','purchase','sales','expenses','gst2b','gstRecon'];
  const $=id=>document.getElementById(id);
- let user=null;
  const api=async(path,options={})=>{
-   const response=await fetch(path,{...options,credentials:'same-origin',cache:'no-store',headers:{...(options.body?{'Content-Type':'application/json'}:{}),...(options.headers||{})}});
-   let data={}; try{data=await response.json()}catch(e){}
-   if(!response.ok) throw new Error(data.error||`Request failed (${response.status})`);
+   const response=await fetch(path,{
+     credentials:'same-origin',
+     cache:'no-store',
+     ...options,
+     headers:{'Content-Type':'application/json',...(options.headers||{})}
+   });
+   let data={};
+   try{data=await response.json();}catch(_){}
+   if(!response.ok) throw new Error(data.error||data.message||`Request failed (${response.status})`);
    return data;
  };
- function cacheUser(u){
-   user=u;
-   // UI/logging compatibility only. This cache is never used to authenticate requests.
-   try{sessionStorage.setItem(SESSION,JSON.stringify({id:u.id,role:u.role,modules:u.modules||[]}));}catch(e){}
- }
- function clearUser(){user=null;try{sessionStorage.removeItem(SESSION)}catch(e){}}
- function applyAccess(u){
-   const allowed=u.role==='admin'?MODULES:(u.modules||[]);
+ const normaliseUser=data=>{
+   const u=data?.user||data?.account||data;
+   if(!u||!u.id) throw new Error('The API did not return an authenticated user.');
+   return {id:String(u.id),role:u.role==='admin'?'admin':'user',modules:Array.isArray(u.modules)?u.modules:[]};
+ };
+ const active=()=>{try{return JSON.parse(sessionStorage.getItem(SESSION)||'null')}catch(_){return null}};
+ const setSession=u=>sessionStorage.setItem(SESSION,JSON.stringify({id:u.id,role:u.role,modules:u.modules||[]}));
+ const applyAccess=u=>{
+   const allowed=u.role==='admin'?modules:u.modules.filter(m=>modules.includes(m));
    document.querySelectorAll('.module-tab').forEach(b=>{
      const permitted=b.dataset.module==='logs'?u.role==='admin':allowed.includes(b.dataset.module);
-     b.style.display=permitted?'':'none';b.disabled=!permitted;b.setAttribute('aria-hidden',permitted?'false':'true');
+     b.style.display=permitted?'':'none'; b.disabled=!permitted;
+     b.setAttribute('aria-hidden',permitted?'false':'true');
    });
-   if(!allowed.length){$('auth-gate').style.display='flex';$('auth-login-error').textContent='This account has no module access. Contact the administrator.';return false;}
-   const current=document.querySelector('.module-tab.active')?.dataset.module;
-   if(current==='logs'&&u.role!=='admin'||current!=='logs'&&!allowed.includes(current)){
-     document.querySelector('.module-tab[data-module="'+allowed[0]+'"]')?.click();
+   if(!allowed.length){
+     $('auth-gate').style.display='flex';
+     $('auth-login-error').textContent='This account has no module access. Ask the administrator.';
+     return false;
    }
-   $('auth-gate').style.display='none';$('auth-admin-btn').style.display=u.role==='admin'?'block':'none';
-   $('activity-logs-tab').style.display=u.role==='admin'?'':'none';$('auth-signout-btn').style.display='block';return true;
- }
- async function refreshUsers(){
-   const host=$('auth-user-list');host.textContent='Loading users…';
-   try{
-     const data=await api('/api/admin/users');host.innerHTML='';
-     (data.users||[]).forEach(u=>{
-       const row=document.createElement('div');row.className='user-row';
-       const a=document.createElement('b');a.textContent=u.id;
-       const b=document.createElement('span');b.textContent=u.role;
-       const c=document.createElement('span');c.textContent=u.role==='admin'?'All modules':(u.modules||[]).map(m=>LABELS[m]||m).join(', ');
-       const d=document.createElement('span');d.textContent=u.active?'Active':'Inactive';
-       row.append(a,b,c,d);host.appendChild(row);
-     });
-   }catch(e){host.textContent=e.message;}
- }
- $('auth-login-form').addEventListener('submit',async e=>{
-   e.preventDefault();const id=$('auth-user').value.trim(),password=$('auth-pass').value;
-   $('auth-login-error').textContent='Signing in…';
-   try{const data=await api('/api/login',{method:'POST',body:JSON.stringify({id,password})});cacheUser(data.user);$('auth-pass').value='';$('auth-login-error').textContent='';applyAccess(data.user);}
-   catch(err){$('auth-login-error').textContent=err.message;}
- });
- const roleSelect=$('auth-new-role'),moduleChecks=[...document.querySelectorAll('#auth-admin .module-picks input')];
- function updateAccessPreview(){const admin=roleSelect.value==='admin';moduleChecks.forEach(c=>{c.disabled=admin;if(admin)c.checked=true;});const selected=admin?MODULES:moduleChecks.filter(c=>c.checked).map(c=>c.value);$('auth-access-preview-text').textContent=selected.length?selected.map(m=>LABELS[m]).join(', '):'No modules selected';}
- roleSelect.addEventListener('change',updateAccessPreview);moduleChecks.forEach(c=>c.addEventListener('change',updateAccessPreview));updateAccessPreview();
- $('auth-create-form').addEventListener('submit',async e=>{
-   e.preventDefault();const id=$('auth-new-id').value.trim(),password=$('auth-new-pass').value,role=roleSelect.value;
-   const modules=role==='admin'?MODULES:moduleChecks.filter(c=>c.checked).map(c=>c.value);
-   const msg=$('auth-create-msg');msg.textContent='Creating user…';
-   try{await api('/api/admin/users',{method:'POST',body:JSON.stringify({id,password,role,modules})});$('auth-create-form').reset();roleSelect.value='user';moduleChecks.forEach(c=>{c.checked=true;c.disabled=false});updateAccessPreview();msg.textContent='User created successfully.';await refreshUsers();}
-   catch(err){msg.textContent=err.message;}
- });
- $('auth-admin-btn').addEventListener('click',()=>{$('auth-admin').style.display='flex';refreshUsers();});
- $('auth-admin-close').addEventListener('click',()=>$('auth-admin').style.display='none');
- $('auth-signout-btn').addEventListener('click',async()=>{
-   if(!confirm('Sign out of '+(user?.id||'this account')+'?'))return;
-   if(typeof window.recordConfirmedSignOut==='function')window.recordConfirmedSignOut();
-   try{await api('/api/logout',{method:'POST',body:'{}'});}catch(e){}
-   clearUser();$('auth-admin').style.display='none';$('auth-admin-btn').style.display='none';$('auth-signout-btn').style.display='none';$('activity-logs-tab').style.display='none';$('auth-login-form').reset();$('auth-login-error').textContent='You have signed out.';$('auth-gate').style.display='flex';
- });
- // UI tab restrictions are convenience only; privileged API operations are checked by the Worker.
+   const current=document.querySelector('.module-tab.active')?.dataset.module;
+   const permitted=current==='logs'?u.role==='admin':allowed.includes(current);
+   if(!permitted) document.querySelector('.module-tab[data-module="'+allowed[0]+'"]')?.click();
+   $('auth-gate').style.display='none';
+   // User administration must be implemented and authorized by the Worker API.
+   $('auth-admin-btn').style.display='none';
+   $('auth-signout-btn').style.display='block';
+   const logs=$('activity-logs-tab'); if(logs) logs.style.display=u.role==='admin'?'':'none';
+   return true;
+ };
  document.querySelectorAll('.module-tab').forEach(b=>b.addEventListener('click',e=>{
-   if(!user)return;const allowed=user.role==='admin'?MODULES:(user.modules||[]);
-   if(b.dataset.module==='logs'?user.role!=='admin':!allowed.includes(b.dataset.module)){e.preventDefault();e.stopImmediatePropagation();}
+   const u=active(); if(!u)return;
+   const permitted=b.dataset.module==='logs'?u.role==='admin':(u.role==='admin'||(u.modules||[]).includes(b.dataset.module));
+   if(!permitted){e.preventDefault();e.stopImmediatePropagation();}
  },true));
- // Restore identity from the HttpOnly server session, never from browser storage.
- (async()=>{try{const data=await api('/api/me');if(data.authenticated){cacheUser(data.user);applyAccess(data.user);}else{clearUser();$('auth-gate').style.display='flex';}}catch(e){clearUser();$('auth-gate').style.display='flex';$('auth-login-error').textContent='Authentication service is unavailable: '+e.message;}})();
+ $('auth-login-form').addEventListener('submit',async e=>{
+   e.preventDefault();
+   const id=$('auth-user').value.trim(),password=$('auth-pass').value;
+   const error=$('auth-login-error'); error.textContent='Signing in…';
+   try{
+     const data=await api('/api/login',{method:'POST',body:JSON.stringify({id,password})});
+     const user=normaliseUser(data);
+     setSession(user); error.textContent='';
+     if(!applyAccess(user)) await api('/api/logout',{method:'POST',body:'{}'}).catch(()=>{});
+   }catch(err){error.textContent=err.message==='Invalid credentials'?'Invalid user ID or password.':err.message;}
+ });
+ $('auth-signout-btn').addEventListener('click',async()=>{
+   if(!confirm('Sign out of '+(active()?.id||'this account')+'?'))return;
+   if(typeof window.recordConfirmedSignOut==='function')window.recordConfirmedSignOut();
+   try{await api('/api/logout',{method:'POST',body:'{}'});}catch(_){}
+   sessionStorage.removeItem(SESSION);
+   $('auth-admin').style.display='none'; $('auth-signout-btn').style.display='none';
+   if($('activity-logs-tab'))$('activity-logs-tab').style.display='none';
+   $('auth-login-form').reset(); $('auth-login-error').textContent='You have signed out.';
+   $('auth-gate').style.display='flex';
+ });
+ // Do not load users.json, compare passwords in the browser, or store credentials/tokens locally.
+ // Restore the session only from the server's HttpOnly session cookie.
+ (async()=>{
+   try{
+     const data=await api('/api/me',{method:'GET',headers:{}});
+     const user=normaliseUser(data); setSession(user); applyAccess(user);
+   }catch(_){
+     sessionStorage.removeItem(SESSION);
+     $('auth-gate').style.display='flex';
+   }
+ })();
 })();
 </script>
 
