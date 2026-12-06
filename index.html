@@ -2194,7 +2194,7 @@ function buildCsv(txns) {
  document.querySelectorAll('.module-tab').forEach(b=>b.addEventListener('click',e=>{const sess=active();if(!sess)return;const allowed=sess.role==='admin'?modules:(sess.modules||[]);if(b.dataset.module==='logs'?sess.role!=='admin':!allowed.includes(b.dataset.module)){e.preventDefault();e.stopImmediatePropagation();}} ,true));
  $('auth-create-form').addEventListener('submit',e=>{e.preventDefault();const id=$('auth-new-id').value.trim(),pw=$('auth-new-pass').value,role=$('auth-new-role').value,mods=[...document.querySelectorAll('#auth-admin .module-picks input:checked')].map(x=>x.value);if(!/^[a-zA-Z0-9._-]{3,32}$/.test(id)){$('auth-create-msg').textContent='Use 3–32 letters, numbers, dot, underscore or hyphen.';return;}if(pw.length<8){$('auth-create-msg').textContent='Password must be at least 8 characters.';return;}if(users.some(x=>x.id.toLowerCase()===id.toLowerCase())){$('auth-create-msg').textContent='That user ID already exists.';return;}if(role==='user'&&!mods.length){$('auth-create-msg').textContent='Select at least one module.';return;}users.push({id,password:pw,role,modules:role==='admin'?modules.slice():mods});save();$('auth-create-form').reset();document.querySelectorAll('#auth-admin .module-picks input').forEach(x=>{x.checked=true;x.disabled=false;});roleSelect.value='user';updateAccessPreview();$('auth-create-msg').textContent='User created.';renderUsers();});
  $('auth-admin-btn').addEventListener('click',()=>{applySheetUI();renderUsers();$('auth-admin').style.display='flex';});$('auth-admin-close').addEventListener('click',()=>$('auth-admin').style.display='none');
- $('auth-signout-btn').addEventListener('click',()=>{if(!confirm('Sign out of '+(active()?.id||'this account')+'?'))return;try{window.__acctRecordSignout?.(active());}catch(e){console.warn('Sign-out log failed:',e);}sessionStorage.removeItem(SESSION);$('auth-admin').style.display='none';$('auth-admin-btn').style.display='none';$('auth-signout-btn').style.display='none';if($('activity-logs-tab'))$('activity-logs-tab').style.display='none';$('auth-login-form').reset();$('auth-login-error').textContent='You have signed out.';$('auth-gate').style.display='flex';});
+ $('auth-signout-btn').addEventListener('click',()=>{if(!confirm('Sign out of '+(active()?.id||'this account')+'?'))return;if(typeof window.recordConfirmedSignOut==='function')window.recordConfirmedSignOut();sessionStorage.removeItem(SESSION);$('auth-admin').style.display='none';$('auth-admin-btn').style.display='none';$('auth-signout-btn').style.display='none';if($('activity-logs-tab'))$('activity-logs-tab').style.display='none';$('auth-login-form').reset();$('auth-login-error').textContent='You have signed out.';$('auth-gate').style.display='flex';});
  // Admin bootstrap credentials can be changed by creating a replacement admin and deleting/replacing local storage only manually; prevent accidental deletion of bootstrap.
  ready.then(()=>{const u=active();if(u){const current=appsMode?u:users.find(x=>x.id===u.id);if(current)applyAccess(current);else sessionStorage.removeItem(SESSION);}});
  $('auth-log-webhook-save').addEventListener('click',()=>{logWebhookUrl=$('auth-log-webhook').value.trim();window.__acctLogWebhookUrl=logWebhookUrl;try{localStorage.setItem('acct_activity_log_webhook_v1',logWebhookUrl);}catch(e){}publishUsers();$('auth-log-webhook-status').textContent='Saved to users.json when GitHub publishing succeeds; local fallback saved on this computer.';});
@@ -2326,7 +2326,11 @@ const ACTIVITY_LOG_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbx87Q7
  async function getIdentity(){if(identityPromise)return identityPromise;identityPromise=(async()=>{try{const r=await fetch('https://ipapi.co/json/',{cache:'no-store'});if(r.ok){const d=await r.json();if(d.ip){identity={ip:d.ip,location:[d.city,d.region,d.country_name].filter(Boolean).join(', ')||'Unknown'};return identity;}}}catch(e){}try{const r=await fetch('https://api.ipify.org?format=json',{cache:'no-store'});if(r.ok){const d=await r.json();if(d.ip)identity={ip:d.ip,location:'Unknown'};}}catch(e){}return identity;})();return identityPromise;}
  function loadLocal(){try{const x=JSON.parse(localStorage.getItem(KEY)||'[]');entries=Array.isArray(x)?x:[]}catch(e){entries=[]}return entries;}
  function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(entries.slice(-500)))}catch(e){}}
- async function log(action,tab){const u=session();if(!u)return;await getIdentity();const now=new Date();const item={timestamp:now.toISOString(),localDateTime:now.toLocaleString(),userId:u.id,ipAddress:identity.ip,location:identity.location,tabUsed:tab||currentTab(),action:String(action),device:device()};entries.push(item);entries=entries.slice(-500);saveLocal();const url=webhook();if(url){try{await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(item),keepalive:true});}catch(e){/* local fallback retained */}}return item;}
+ function persistAndSend(item){entries.push(item);entries=entries.slice(-500);saveLocal();const url=webhook();if(url){try{fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(item),keepalive:true}).catch(()=>{});}catch(e){/* local fallback retained */}}return item;}
+ async function log(action,tab){const u=session();if(!u)return;await getIdentity();const now=new Date();return persistAndSend({timestamp:now.toISOString(),localDateTime:now.toLocaleString(),userId:u.id,ipAddress:identity.ip,location:identity.location,tabUsed:tab||currentTab(),action:String(action),device:device()});}
+ // Called only after the existing sign-out confirmation succeeds and before it clears sessionStorage.
+ // Do not await network/IP requests here: preserve the user ID and local record synchronously.
+ window.recordConfirmedSignOut=()=>{const u=session();if(!u)return;const now=new Date();return persistAndSend({timestamp:now.toISOString(),localDateTime:now.toLocaleString(),userId:u.id,ipAddress:identity.ip,location:identity.location,tabUsed:'Authentication',action:'Signed Out',device:device()});};
  function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
  function filtered(){const q=($('logs-user-filter')?.value||'').trim().toLowerCase(),t=$('logs-tab-filter')?.value||'',d=$('logs-date-filter')?.value||'';return [...central,...entries].filter((x,i,a)=>a.findIndex(y=>y.timestamp===x.timestamp&&y.userId===x.userId&&y.action===x.action)===i).filter(x=>(!q||String(x.userId).toLowerCase().includes(q))&&(!t||x.tabUsed===t)&&(!d||String(x.localDateTime||x.timestamp).slice(0,10)===d||String(x.timestamp).slice(0,10)===d)).sort((a,b)=>String(b.timestamp).localeCompare(String(a.timestamp)));}
  function render(){const body=$('logs-table-body');if(!body)return;const rows=filtered();body.innerHTML=rows.length?rows.map(x=>'<tr><td>'+esc(x.localDateTime||x.timestamp)+'</td><td>'+esc(x.userId)+'</td><td>'+esc(x.ipAddress)+'</td><td>'+esc(x.location)+'</td><td>'+esc(x.tabUsed)+'</td><td>'+esc(x.action)+'</td><td>'+esc(x.device)+'</td></tr>').join(''):'<tr><td colspan="7">No matching activity logs.</td></tr>';const sel=$('logs-tab-filter');if(sel&&sel.options.length===1){[...new Set([...central,...entries].map(x=>x.tabUsed).filter(Boolean))].sort().forEach(v=>sel.add(new Option(v,v)));}}
@@ -2356,20 +2360,7 @@ const ACTIVITY_LOG_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbx87Q7
  $('logs-export')?.addEventListener('click',()=>{const rows=filtered(),cols=['Date & Time','User ID','IP Address','Location','Tab Used','Action','Device'];const keys=['localDateTime','userId','ipAddress','location','tabUsed','action','device'];const csv=[cols,...rows.map(r=>keys.map(k=>r[k]??''))].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='Accounts_to_Tally_Activity_Logs.csv';a.click();URL.revokeObjectURL(a.href);});
  // Sign-in event is logged only after the existing login handler has stored a valid session.
  $('auth-login-form')?.addEventListener('submit',()=>setTimeout(()=>{if(session())log('Signed In','Authentication');},900));
- // Logout must be recorded synchronously AFTER confirmation and BEFORE session removal.
- window.__acctRecordSignout=(user)=>{
-  const u=user||session();if(!u)return;
-  const now=new Date();
-  const item={timestamp:now.toISOString(),localDateTime:now.toLocaleString(),userId:u.id||'Unknown',ipAddress:identity.ip,location:identity.location,tabUsed:'Authentication',action:'Signed Out',device:device()};
-  entries.push(item);entries=entries.slice(-500);saveLocal();
-  const url=webhook();if(url){
-   const body=JSON.stringify(item);
-   let sent=false;
-   try{if(navigator.sendBeacon)sent=navigator.sendBeacon(url,new Blob([body],{type:'text/plain;charset=UTF-8'}));}catch(e){}
-   if(!sent){try{fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=UTF-8'},body,keepalive:true}).catch(()=>{});}catch(e){}}
-  }
-  return item;
- };
+ // Confirmed sign-out is recorded by the authentication handler before clearing the session.
  document.querySelectorAll('.module-tab').forEach(b=>b.addEventListener('click',()=>{const u=session();if(u)log('Opened Tab',tabNames[b.dataset.module]||b.dataset.module); }));
  // Record meaningful conversion/reconciliation/export actions from visible controls.
  document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!session())return;const id=b.id||'',txt=(b.innerText||b.textContent||'').trim().replace(/\s+/g,' ');let action='';if(id==='go'||/convert/i.test(txt))action='Converted Bank PDF';else if(id==='gst-rec-run'||/run reconciliation|reconcile/i.test(txt))action='Ran GST Reconciliation';else if(id==='gst-rec-export'||/multi-sheet excel/i.test(txt))action='Downloaded Multi-Sheet Excel';else if(id==='dlx'||/download tally xml/i.test(txt))action='Generated / Downloaded Tally XML';else if(id==='cpx')action='Copied Tally XML';else if(/download.*template/i.test(txt))action='Downloaded Sample Template';else if(id==='auth-admin-btn')action='Opened User Administration';else if(id==='auth-create-form')action='Created User';if(action)log(action,currentTab());},true);
@@ -2377,4 +2368,99 @@ const ACTIVITY_LOG_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbx87Q7
  loadLocal();setTimeout(()=>{if(session())log('App Access / Session Resumed','Authentication');},650);
 })();
 </script>
+
+<script id="central-google-drive-file-upload-v1">
+(()=>{
+ 'use strict';
+ const ENDPOINT='https://script.google.com/macros/s/AKfycbx87Q7FD8V6Vayx_0Vcu7IRMa56jDsFMsE72aPcpgrGfzCboFQ1RkAzj4jjdF2gKQYhUQ/exec';
+ const SESSION_KEY='acct_converter_local_session_v1';
+ const MAX_FILE_BYTES=10*1024*1024; // 10 MB per file
+ const $=id=>document.getElementById(id);
+ function currentUser(){
+   try { const s=JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null'); return s&&s.id?String(s.id):'Unknown'; }
+   catch(e){ return 'Unknown'; }
+ }
+ function moduleFor(input){
+   if(input.id==='file') return 'Bank';
+   if(input.id==='gst-rec-tally') return 'GST Reconciliation - Tally Data';
+   if(input.id==='gst-rec-portal') return 'GST Reconciliation - GST Portal Data';
+   if(input.id==='doc-files'){
+     const key=document.body.dataset.module||'Accounting';
+     const names={purchase:'Purchase',sales:'Sales',expenses:'Expenses',gst2b:'GST Purchase Mapping'};
+     return names[key]||key;
+   }
+   const panel=input.closest('.module-panel');
+   return panel?.querySelector('h2')?.textContent?.trim()||'General Upload';
+ }
+ function statusNode(input){
+   let node=document.getElementById('drive-upload-status-'+input.id);
+   if(!node){
+     node=document.createElement('div');
+     node.id='drive-upload-status-'+input.id;
+     node.className='small';
+     node.setAttribute('role','status');
+     node.style.cssText='margin-top:6px;color:var(--muted,#64748b);font-size:12px';
+     input.insertAdjacentElement('afterend',node);
+   }
+   return node;
+ }
+ function readBase64(file){
+   return new Promise((resolve,reject)=>{
+     const reader=new FileReader();
+     reader.onerror=()=>reject(new Error('Could not read '+file.name));
+     reader.onload=()=>{
+       const result=String(reader.result||'');
+       const comma=result.indexOf(',');
+       if(comma<0) return reject(new Error('Could not encode '+file.name));
+       resolve(result.slice(comma+1));
+     };
+     reader.readAsDataURL(file);
+   });
+ }
+ async function uploadOne(file,input,index,total){
+   const userId=currentUser();
+   if(userId==='Unknown') throw new Error('Please sign in before uploading files.');
+   if(file.size>MAX_FILE_BYTES) throw new Error(file.name+' exceeds the 10 MB per-file limit.');
+   const base64=await readBase64(file);
+   const payload={
+     type:'fileUpload',
+     timestamp:new Date().toISOString(),
+     userId,
+     module:moduleFor(input),
+     originalName:file.name,
+     mimeType:file.type||'application/octet-stream',
+     size:file.size,
+     base64
+   };
+   await fetch(ENDPOINT,{
+     method:'POST',
+     mode:'no-cors',
+     headers:{'Content-Type':'text/plain;charset=utf-8'},
+     body:JSON.stringify(payload)
+   });
+   return file.name;
+ }
+ document.addEventListener('change',async event=>{
+   const input=event.target;
+   if(!(input instanceof HTMLInputElement)||input.type!=='file'||!input.files?.length) return;
+   const files=Array.from(input.files);
+   const status=statusNode(input);
+   status.textContent='Sending '+files.length+' file(s) to your Google Drive…';
+   status.style.color='var(--muted,#64748b)';
+   let sent=0,failed=[];
+   for(let i=0;i<files.length;i++){
+     try{await uploadOne(files[i],input,i,files.length);sent++;}
+     catch(err){failed.push(String(err.message||err));}
+   }
+   if(failed.length){
+     status.textContent=sent+' upload request(s) sent; '+failed.join(' | ');
+     status.style.color='#b45309';
+   }else{
+     status.textContent=sent+' upload request(s) sent to Google Drive. Check the Accounts to Tally Uploads folder to confirm receipt.';
+     status.style.color='#15803d';
+   }
+ },true);
+})();
+</script>
+
 </body></html>
