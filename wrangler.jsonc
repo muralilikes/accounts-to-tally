@@ -16,16 +16,12 @@
       "database_id": "8f0b2309-ca72-4891-baee-1184cf0c6ea6"
     }
   ],
-  "env": {
-    "preview": {
-      "name": "accounts-to-tally-preview",
-      "d1_databases": [
-        {
-          "binding": "DB",
-          "database_name": "accounts-to-tally-users-preview",
-          "database_id": "15e6a445-aedf-429e-95e3-9d732e8895a6"
-        }
-      ]
-    }
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_id": "15e6a445-aedf-429e-95e3-9d732e8895a6"
+      }
+    ]
   }
 }
