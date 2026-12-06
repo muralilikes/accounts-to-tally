@@ -1,5 +1,14 @@
+
 users.json
 wrangler.jsonc
 src/
 package.json
 schema.sql
+node_modules/
+node_modules/**
+.git/
+.git/**
+.wrangler/
+.wrangler/**
+bun.lock
+bun.lockb
