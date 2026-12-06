@@ -28,8 +28,20 @@ td input{width:100%;min-width:150px;padding:4px 6px;font-size:13px}.pay{color:va
 .recon{width:auto;min-width:420px;margin:6px 0 10px}.recon td{border-bottom:1px solid var(--line)}.recon td:last-child{text-align:right;white-space:nowrap}
 .gapr td{background:rgba(180,35,24,.13)}.gapnote{color:var(--bad);font-size:12px}ul.is{margin:4px 0 8px 18px;padding:0}
 
-.module-nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 8px}.module-tab{background:var(--card);color:var(--ink);border:1px solid var(--line)}.module-tab.active{background:var(--acc);color:#fff;border-color:var(--acc)}.module-note{margin-bottom:12px}.mapping-panel{margin:14px 0;padding:12px;border:1px solid var(--line);border-radius:8px}.review-panel{margin-top:16px}.review-panel .scroll{max-height:480px}.review-panel td input{min-width:95px}.review-panel td input.wide{min-width:150px}.review-panel td select{min-width:105px;padding:4px}.review-panel h3{margin-bottom:4px}.module-tab:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}body[data-module]:not([data-module="bank"]) .wrap > .card:not(#accounting-workspace):not(#gst-recon-workspace){display:none}body[data-module="bank"] #accounting-workspace{display:none!important}
+.module-nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 8px}.module-tab{background:var(--card);color:var(--ink);border:1px solid var(--line)}.module-tab.active{background:var(--acc);color:#fff;border-color:var(--acc)}.module-note{margin-bottom:12px}.mapping-panel{margin:14px 0;padding:12px;border:1px solid var(--line);border-radius:8px}.review-panel{margin-top:16px}.review-panel .scroll{max-height:480px}.review-panel td input{min-width:95px}.review-panel td input.wide{min-width:150px}.review-panel td select{min-width:105px;padding:4px}.review-panel h3{margin-bottom:4px}.module-tab:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}body[data-module]:not([data-module="bank"]) .wrap > .card:not(#accounting-workspace):not(#gst-recon-workspace):not(#activity-logs-workspace){display:none}body[data-module="bank"] #accounting-workspace{display:none!important}
 body[data-module="gstRecon"] #gst-recon-workspace{display:block!important}
+/* v46: mutually exclusive module panels, including administrator logs */
+/* v47: deterministic, mutually-exclusive module panel visibility */
+.module-panel[hidden],#accounting-workspace[hidden],#gst-recon-workspace[hidden],#activity-logs-workspace[hidden]{display:none!important}
+body[data-module="logs"] #activity-logs-workspace{display:block!important}
+body[data-module="logs"] #gst-recon-workspace,body[data-module="logs"] #accounting-workspace{display:none!important}
+body[data-module="gstRecon"] #gst-recon-workspace{display:block!important}
+body[data-module="gstRecon"] #activity-logs-workspace,body[data-module="gstRecon"] #accounting-workspace{display:none!important}
+body[data-module]:not([data-module="logs"]) #activity-logs-workspace{display:none!important}
+#activity-logs-workspace[hidden],#gst-recon-workspace[hidden],#accounting-workspace[hidden]{display:none!important}
+body[data-module="logs"] #activity-logs-workspace{display:block!important}
+body[data-module="logs"] #accounting-workspace,body[data-module="logs"] #gst-recon-workspace{display:none!important}
+body:not([data-module="logs"]) #activity-logs-workspace{display:none!important}
 
 /* Accounting modules: clean dashboard layout */
 #accounting-workspace{border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--panel);box-shadow:0 8px 28px rgba(15,23,42,.06)}
@@ -565,7 +577,8 @@ html, body { height:auto !important; min-height:100% !important; overflow-y:auto
 }
 </style>
 
-<style id="gst-recon-clean-ui">#gst-recon-workspace .gr-upload-card{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface,transparent)}#gst-recon-workspace .gr-upload-card label{display:block;font-weight:650;margin-bottom:8px}#gst-recon-workspace .gr-upload-card input[type=file]{display:block;width:100%;min-height:58px;padding:12px;border:1px dashed var(--line);border-radius:9px;background:var(--panel);font-size:12px}#gst-recon-workspace .gr-template-link{display:inline-flex;width:auto;min-height:30px;padding:5px 10px;margin-top:9px;font-size:11px;font-weight:600;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:7px}#gst-recon-workspace .gr-template-link:hover{color:var(--ink);background:var(--panel)}@media(max-width:650px){#gst-recon-workspace .gr-upload-grid{grid-template-columns:1fr!important}}</style></head><body><div id="auth-gate" role="dialog" aria-modal="true" aria-label="User login"><div class="auth-card">
+<style id="gst-recon-clean-ui">#gst-recon-workspace .gr-upload-card{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface,transparent)}#gst-recon-workspace .gr-upload-card label{display:block;font-weight:650;margin-bottom:8px}#gst-recon-workspace .gr-upload-card input[type=file]{display:block;width:100%;min-height:58px;padding:12px;border:1px dashed var(--line);border-radius:9px;background:var(--panel);font-size:12px}#gst-recon-workspace .gr-template-link{display:inline-flex;width:auto;min-height:30px;padding:5px 10px;margin-top:9px;font-size:11px;font-weight:600;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:7px}#gst-recon-workspace .gr-template-link:hover{color:var(--ink);background:var(--panel)}@media(max-width:650px){#gst-recon-workspace .gr-upload-grid{grid-template-columns:1fr!important}}</style><style id="activity-logs-style">#activity-logs-workspace{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--panel)}#activity-logs-workspace input,#activity-logs-workspace select{width:100%;padding:9px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink)}#activity-logs-workspace table{border-collapse:collapse;font-size:12px}#activity-logs-workspace th,#activity-logs-workspace td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}#activity-logs-workspace th{position:sticky;top:0;background:var(--card);z-index:1}@media(max-width:650px){#activity-logs-workspace .grid{grid-template-columns:1fr!important}}</style>
+</head><body><div id="auth-gate" role="dialog" aria-modal="true" aria-label="User login"><div class="auth-card">
 <h2>Accounting Converter Login</h2><div class="auth-muted">Sign in with your assigned user ID and password.</div>
 <form id="auth-login-form"><label for="auth-user">User ID</label><input id="auth-user" autocomplete="username" required><label for="auth-pass">Password</label><input id="auth-pass" type="password" autocomplete="current-password" required><button class="auth-btn" type="submit">Login</button><div id="auth-login-error" class="auth-error"></div></form>
 <div class="auth-muted" style="margin-top:14px">For initial setup, sign in with the administrator credentials supplied with this package.</div>
@@ -574,6 +587,7 @@ html, body { height:auto !important; min-height:100% !important; overflow-y:auto
 <div class="warn"><b>Publish users to GitHub:</b> Users are read from <code>users.json</code> in your GitHub repo. Paste a GitHub token once on this computer, and every change you make here is published automatically (live on all computers in about 1 minute). Passwords are visible in the repo; this is a simple ID/password gate, not secure.<input id="auth-gh-token" type="password" placeholder="GitHub token (paste once)" autocomplete="off" style="margin-top:8px"><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="auth-btn" id="auth-gh-save" style="margin:0">Save token &amp; publish now</button><button type="button" class="auth-btn secondary" id="auth-download-users" style="margin:0">Download users.json</button></div><div id="auth-gh-status" class="auth-muted" style="margin-top:8px"></div></div>
 <form id="auth-create-form"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>New user ID</label><input id="auth-new-id" required autocomplete="off"></div><div><label>Temporary password</label><input id="auth-new-pass" type="password" required autocomplete="new-password"></div></div><label>Access level</label><select id="auth-new-role"><option value="user">Standard user</option><option value="admin">Administrator</option></select>
 <div class="module-picks"><label><input type="checkbox" value="bank" checked> Bank</label><label><input type="checkbox" value="purchase" checked> Purchase</label><label><input type="checkbox" value="sales" checked> Sales</label><label><input type="checkbox" value="expenses" checked> Expenses</label><label><input type="checkbox" value="gst2b" checked> GST Purchase Mapping</label><label><input type="checkbox" value="gstRecon" checked> GST Reconciliation</label></div><div id="auth-access-preview" style="margin-top:10px;padding:10px;border:1px solid var(--line,#ddd);border-radius:8px;font-size:13px"><b>Tabs visible for this user:</b> <span id="auth-access-preview-text">Bank, Purchase, Sales, Expenses, GST</span></div><button class="auth-btn" type="submit">Create user</button><span id="auth-create-msg" class="auth-error"></span></form>
+<h3 style="margin:20px 0 6px">Activity Logs – Central Storage</h3><div class="auth-muted">Paste your Google Apps Script Web App URL. Activity records include user ID, IP address and approximate location, module, action and browser/device. Inform users that this audit logging is enabled.</div><input id="auth-log-webhook" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="margin-top:8px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><button type="button" class="auth-btn" id="auth-log-webhook-save" style="margin:0">Save Log Webhook URL</button><span id="auth-log-webhook-status" class="auth-muted"></span></div>
 <h3 style="margin:20px 0 6px">Change administrator password</h3><form id="auth-change-admin"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>Current password</label><input id="auth-admin-old" type="password" required></div><div><label>New password (minimum 8 characters)</label><input id="auth-admin-new" type="password" required></div></div><button class="auth-btn" type="submit">Change password</button><span id="auth-admin-pass-msg" class="auth-error"></span></form><h3 style="margin:20px 0 6px">Existing users</h3><div id="auth-user-list"></div></div></div>
 <button id="auth-admin-btn" type="button">Admin / Users</button><button id="auth-signout-btn" type="button" title="Sign out of this account">Sign out</button><div class="wrap">
 <div class="app-fixed-header">
@@ -586,6 +600,7 @@ html, body { height:auto !important; min-height:100% !important; overflow-y:auto
 <button class="module-tab" data-module="expenses" type="button">Expenses</button>
 <button class="module-tab" data-module="gst2b" type="button">GST Purchase Mapping</button>
 <button class="module-tab" data-module="gstRecon" type="button">GST Reconciliation</button>
+<button class="module-tab" data-module="logs" type="button" id="activity-logs-tab" style="display:none">Activity Logs</button>
 </nav>
 <div class="small module-note">Offline-first accounting import workspace. Bank uses the existing converter; the other modules are an initial beta and require Tally Prime validation.</div>
 </div>
@@ -628,12 +643,13 @@ BY CASH =&gt; Cash|Cash-in-Hand</textarea></div>
 </div></div>
 <div class="scroll" style="margin-top:12px"><table><thead><tr><th><input type="checkbox" id="bank-select-all" aria-label="Select all visible transactions"></th><th>#</th><th>Date</th><th>Narration</th><th>Type</th><th class="num">Amount</th><th class="num">Balance</th><th>Chq</th><th>Ledger</th></tr></thead><tbody id="tb"></tbody></table></div>
 </div>
-<section class="card" id="gst-recon-workspace" hidden>
+<section class="card module-panel" id="gst-recon-workspace" hidden>
 <h2>GST Reconciliation</h2><p class="small">Compare TallyPrime books with GST Portal data (GSTR-2B / GSTR-1). Invoice key uses GSTIN and normalized invoice number; tolerance is ₹2.00.</p>
 <div class="grid gr-upload-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:12px"><div class="gr-upload-card"><label for="gst-rec-tally">Tally Data (.xlsx / .csv)</label><input id="gst-rec-tally" type="file" accept=".xlsx,.csv"><button id="gst-rec-tally-template" type="button" class="sec gr-template-link">Download Tally Template (.xlsx)</button></div><div class="gr-upload-card"><label for="gst-rec-portal">GST Portal Data (.xlsx / .csv)</label><input id="gst-rec-portal" type="file" accept=".xlsx,.csv"><button id="gst-rec-portal-template" type="button" class="sec gr-template-link">Download GST Portal Template (.xlsx)</button></div></div>
 <div class="row" style="margin-top:12px;align-items:center"><button id="gst-rec-run" type="button">Reconcile</button><button id="gst-rec-export" type="button" class="sec" disabled>Download multi-sheet Excel</button><span id="gst-rec-status" class="msg"></span></div>
 <div id="gst-rec-summary" style="margin-top:14px"></div><div id="gst-rec-detail" class="scroll" style="margin-top:12px"></div>
 </section>
+<section class="card module-panel" id="activity-logs-workspace" hidden><h2>Activity Logs</h2><p class="small">Administrator-only audit history. Central records are loaded from the configured Google Apps Script endpoint; the latest 500 local records are retained as a fallback. IP/location are approximate network-derived details.</p><div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:10px"><div><label for="logs-user-filter">User ID</label><input id="logs-user-filter" placeholder="Filter user ID"></div><div><label for="logs-tab-filter">Tab Used</label><select id="logs-tab-filter"><option value="">All tabs</option></select></div><div><label for="logs-date-filter">Date</label><input id="logs-date-filter" type="date"></div></div><div class="row" style="margin:12px 0;gap:8px;flex-wrap:wrap"><button id="logs-refresh" type="button">Refresh Logs</button><button id="logs-export" class="sec" type="button">Export Logs to CSV</button><button id="logs-clear" class="sec" type="button">Clear Local Logs</button><span id="logs-status" class="msg"></span></div><div class="scroll"><table style="min-width:1050px;width:100%"><thead><tr><th>Date &amp; Time</th><th>User ID</th><th>IP Address</th><th>Location</th><th>Tab Used</th><th>Action</th><th>Device</th></tr></thead><tbody id="logs-table-body"><tr><td colspan="7">No logs loaded.</td></tr></tbody></table></div></section>
 <section class="card" hidden="" id="accounting-workspace">
 <h2 id="module-heading">Purchase Invoice to Tally</h2>
 <p class="small" id="module-description">Import invoice PDFs, Excel workbooks or CSV files, review extracted values and generate a draft Tally XML.</p>
@@ -1504,8 +1520,13 @@ function buildCsv(txns) {
     state.module=m;
     document.body.dataset.module=m;
     document.querySelectorAll('.module-tab').forEach(b=>b.classList.toggle('active',b.dataset.module===m));
-    $('accounting-workspace').hidden=m==='bank'||m==='gstRecon';
-    const recon=$('gst-recon-workspace'); if(recon)recon.hidden=m!=='gstRecon';
+    const accounting=$('accounting-workspace');
+    const recon=$('gst-recon-workspace');
+    const logs=$('activity-logs-workspace');
+    if(accounting){accounting.hidden=(m==='bank'||m==='gstRecon'||m==='logs');accounting.style.display=accounting.hidden?'none':'';}
+    if(recon){recon.hidden=m!=='gstRecon';recon.style.display=recon.hidden?'none':'block';}
+    if(logs){logs.hidden=m!=='logs';logs.style.display=logs.hidden?'none':'block';}
+    if(m==='logs'){if(typeof window.renderActivityLogs==='function')window.renderActivityLogs();return;}
     if(m==='gstRecon'){updateModeFields();return;}
     if(m!=='bank'){ 
       $('module-heading').textContent=moduleNames[m];
@@ -2069,7 +2090,7 @@ function buildCsv(txns) {
  const DEFAULT_USERS=[{id:'admin',password:'Admin@2026',role:'admin',modules:modules.slice()}];
  let users=DEFAULT_USERS.slice();
  // Users are read from users.json in the same folder (the GitHub repo), so every computer sees the same list.
- let loadInfo='',sheetMode=false,appsMode=false,appsUrl='';
+ let loadInfo='',sheetMode=false,appsMode=false,appsUrl='',logWebhookUrl='';
  // ---- Google Sheet users (optional): set sheetCsvUrl in config.json ----
  function parseCSV(t){const rows=[];let row=[],f='',q=false;t=t.replace(/^\uFEFF/,'');for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;}else if(c==='"')q=true;else if(c===','){row.push(f);f='';}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f='';}else f+=c;}if(f!==''||row.length){row.push(f);rows.push(row);}return rows;}
  function parseSheetUsers(text){
@@ -2094,6 +2115,7 @@ function buildCsv(txns) {
  async function loadUsers(){
   let cfg={},sheetErr='';
   try{const r=await fetch('config.json?t='+Date.now(),{cache:'no-store'});if(r.ok)cfg=await r.json();}catch(e){}
+  if(cfg&&cfg.logWebhookUrl)logWebhookUrl=String(cfg.logWebhookUrl);
   if(cfg&&cfg.appsScriptUrl){appsUrl=String(cfg.appsScriptUrl).trim();appsMode=true;sheetMode=true;users=[];loadInfo='Google Sheet login service';return;}
   if(cfg&&cfg.sheetCsvUrl){
    try{
@@ -2109,7 +2131,7 @@ function buildCsv(txns) {
    const r=await fetch('users.json?t='+Date.now(),{cache:'no-store'});
    if(!r.ok)throw new Error('no users.json');
    const d=await r.json();
-   if(Array.isArray(d.users)&&d.users.length){users=d.users;loadInfo=sheetErr+'users.json loaded: '+users.length+' user(s)';}else loadInfo=sheetErr+'users.json has no users list';
+   if(Array.isArray(d.users)&&d.users.length){users=d.users; if(d.logWebhookUrl)logWebhookUrl=String(d.logWebhookUrl); loadInfo=sheetErr+'users.json loaded: '+users.length+' user(s)';}else loadInfo=sheetErr+'users.json has no users list';
   }catch(err){
    loadInfo=sheetErr+((err&&err.name==='SyntaxError')?'users.json has a format error (check commas/quotes)':'users.json not found, so only the default admin works');
    try{const l=JSON.parse(localStorage.getItem(STORE)||'null');if(l&&l.length)users=l;}catch(e){}
@@ -2143,7 +2165,7 @@ function buildCsv(txns) {
     let sha;
     const g=await fetch(api,{headers:h,cache:'no-store'});
     if(g.ok){sha=(await g.json()).sha;}else if(g.status!==404){throw new Error('GitHub said '+g.status+(g.status===401?' (token invalid)':''));}
-    const content=btoa(unescape(encodeURIComponent(JSON.stringify({users},null,2)+'\n')));
+    const content=btoa(unescape(encodeURIComponent(JSON.stringify({users,logWebhookUrl:(document.getElementById('auth-log-webhook')?.value||logWebhookUrl||'').trim()},null,2)+'\n')));
     const r=await fetch(api,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},h),body:JSON.stringify({message:'Update users',content,sha})});
     if(!r.ok)throw new Error('GitHub said '+r.status+(r.status===401?' (token invalid)':(r.status===403||r.status===404)?' (token needs Contents: Read and write access to this repo)':''));
     ghStatus('Published. Live on all computers in about 1 minute.');
@@ -2155,11 +2177,12 @@ function buildCsv(txns) {
  function setSession(u){sessionStorage.setItem(SESSION,JSON.stringify({id:u.id,role:u.role,modules:u.modules||[]}));}
  function applyAccess(u){
    const allowed=u.role==='admin'?modules:(u.modules||[]);
-   document.querySelectorAll('.module-tab').forEach(b=>{const permitted=allowed.includes(b.dataset.module);b.style.display=permitted?'':'none';b.disabled=!permitted; b.setAttribute('aria-hidden',permitted?'false':'true');});
+   document.querySelectorAll('.module-tab').forEach(b=>{const permitted=b.dataset.module==='logs'?u.role==='admin':allowed.includes(b.dataset.module);b.style.display=permitted?'':'none';b.disabled=!permitted; b.setAttribute('aria-hidden',permitted?'false':'true');});
    if(!allowed.length){$('auth-gate').style.display='flex';$('auth-login-error').textContent='This account has no module access. Ask the administrator.';return false;}
    const current=document.querySelector('.module-tab.active')?.dataset.module;
-   if(!allowed.includes(current)){const first=document.querySelector('.module-tab[data-module="'+allowed[0]+'"]');first?.click();}
-   $('auth-gate').style.display='none';$('auth-admin-btn').style.display=u.role==='admin'?'block':'none';$('auth-signout-btn').style.display='block';return true;
+   const currentPermitted=current==='logs'?u.role==='admin':allowed.includes(current);
+   if(!currentPermitted){const first=document.querySelector('.module-tab[data-module="'+allowed[0]+'"]');first?.click();}
+   $('auth-gate').style.display='none';$('auth-admin-btn').style.display=u.role==='admin'?'block':'none';const logsTab=$('activity-logs-tab');if(logsTab)logsTab.style.display=u.role==='admin'?'':'none';$('auth-signout-btn').style.display='block';return true;
  }
  $('auth-login-form').addEventListener('submit',async e=>{e.preventDefault();await ready;const id=$('auth-user').value.trim(),pw=$('auth-pass').value;let u=null;if(appsMode){try{$('auth-login-error').textContent='Checking...';const r=await fetch(appsUrl+(appsUrl.includes('?')?'&':'?')+'action=login&id='+encodeURIComponent(id)+'&password='+encodeURIComponent(pw)+'&t='+Date.now(),{cache:'no-store'});const d=await r.json();if(d&&d.ok){u={id:d.id,role:d.role,modules:d.modules||[]};}else{$('auth-login-error').textContent='Invalid user ID or password.'+((d&&d.error&&d.error!=='invalid')?' ['+d.error+']':'');return;}}catch(err){$('auth-login-error').textContent='Could not reach the Google Sheet login service ('+err.message+'). Check the Web app URL in config.json and that access is set to Anyone.';return;}}else{u=users.find(x=>x.id.toLowerCase()===id.toLowerCase()&&x.password===pw);if(!u){$('auth-login-error').textContent='Invalid user ID or password.'+(loadInfo?' ['+loadInfo+']':'');return;}}setSession(u);$('auth-login-error').textContent='';applyAccess(u);});
  function renderUsers(){const host=$('auth-user-list');host.innerHTML='';users.forEach(u=>{const row=document.createElement('div');row.className='user-row';const access=u.role==='admin'?'All modules':(u.modules||[]).map(m=>labels[m]).join(', ')||'No modules';row.innerHTML='<b></b><span></span><span></span><span></span>';row.children[0].textContent=u.id;row.children[1].textContent=u.role;row.children[2].textContent=access;if(sheetMode){row.children[3].textContent='Google Sheet';}else if(u.id!=='admin'){const del=document.createElement('button');del.type='button';del.className='auth-btn secondary';del.style.margin='0';del.textContent='Delete';del.addEventListener('click',()=>{if(confirm('Delete user '+u.id+'?')){users=users.filter(x=>x.id!==u.id);save();renderUsers();}});row.children[3].appendChild(del);}else row.children[3].textContent='Protected';host.appendChild(row);});}
@@ -2168,12 +2191,14 @@ function buildCsv(txns) {
  function updateAccessPreview(){const isAdmin=roleSelect.value==='admin';moduleChecks.forEach(c=>{c.disabled=isAdmin;if(isAdmin)c.checked=true;});const selected=isAdmin?modules:moduleChecks.filter(c=>c.checked).map(c=>c.value);$('auth-access-preview-text').textContent=selected.length?selected.map(m=>labels[m]).join(', '):'No tabs selected';$('auth-access-preview').style.opacity=isAdmin?'.8':'1';}
  roleSelect.addEventListener('change',updateAccessPreview);moduleChecks.forEach(c=>c.addEventListener('change',updateAccessPreview));updateAccessPreview();
  // Block unauthorized tab clicks before the module-switch handler runs.
- document.querySelectorAll('.module-tab').forEach(b=>b.addEventListener('click',e=>{const sess=active();if(!sess)return;const allowed=sess.role==='admin'?modules:(sess.modules||[]);if(!allowed.includes(b.dataset.module)){e.preventDefault();e.stopImmediatePropagation();}} ,true));
+ document.querySelectorAll('.module-tab').forEach(b=>b.addEventListener('click',e=>{const sess=active();if(!sess)return;const allowed=sess.role==='admin'?modules:(sess.modules||[]);if(b.dataset.module==='logs'?sess.role!=='admin':!allowed.includes(b.dataset.module)){e.preventDefault();e.stopImmediatePropagation();}} ,true));
  $('auth-create-form').addEventListener('submit',e=>{e.preventDefault();const id=$('auth-new-id').value.trim(),pw=$('auth-new-pass').value,role=$('auth-new-role').value,mods=[...document.querySelectorAll('#auth-admin .module-picks input:checked')].map(x=>x.value);if(!/^[a-zA-Z0-9._-]{3,32}$/.test(id)){$('auth-create-msg').textContent='Use 3–32 letters, numbers, dot, underscore or hyphen.';return;}if(pw.length<8){$('auth-create-msg').textContent='Password must be at least 8 characters.';return;}if(users.some(x=>x.id.toLowerCase()===id.toLowerCase())){$('auth-create-msg').textContent='That user ID already exists.';return;}if(role==='user'&&!mods.length){$('auth-create-msg').textContent='Select at least one module.';return;}users.push({id,password:pw,role,modules:role==='admin'?modules.slice():mods});save();$('auth-create-form').reset();document.querySelectorAll('#auth-admin .module-picks input').forEach(x=>{x.checked=true;x.disabled=false;});roleSelect.value='user';updateAccessPreview();$('auth-create-msg').textContent='User created.';renderUsers();});
  $('auth-admin-btn').addEventListener('click',()=>{applySheetUI();renderUsers();$('auth-admin').style.display='flex';});$('auth-admin-close').addEventListener('click',()=>$('auth-admin').style.display='none');
- $('auth-signout-btn').addEventListener('click',()=>{if(!confirm('Sign out of '+(active()?.id||'this account')+'?'))return;sessionStorage.removeItem(SESSION);$('auth-admin').style.display='none';$('auth-admin-btn').style.display='none';$('auth-signout-btn').style.display='none';$('auth-login-form').reset();$('auth-login-error').textContent='You have signed out.';$('auth-gate').style.display='flex';});
+ $('auth-signout-btn').addEventListener('click',()=>{if(!confirm('Sign out of '+(active()?.id||'this account')+'?'))return;try{window.__acctRecordSignout?.(active());}catch(e){console.warn('Sign-out log failed:',e);}sessionStorage.removeItem(SESSION);$('auth-admin').style.display='none';$('auth-admin-btn').style.display='none';$('auth-signout-btn').style.display='none';if($('activity-logs-tab'))$('activity-logs-tab').style.display='none';$('auth-login-form').reset();$('auth-login-error').textContent='You have signed out.';$('auth-gate').style.display='flex';});
  // Admin bootstrap credentials can be changed by creating a replacement admin and deleting/replacing local storage only manually; prevent accidental deletion of bootstrap.
  ready.then(()=>{const u=active();if(u){const current=appsMode?u:users.find(x=>x.id===u.id);if(current)applyAccess(current);else sessionStorage.removeItem(SESSION);}});
+ $('auth-log-webhook-save').addEventListener('click',()=>{logWebhookUrl=$('auth-log-webhook').value.trim();window.__acctLogWebhookUrl=logWebhookUrl;try{localStorage.setItem('acct_activity_log_webhook_v1',logWebhookUrl);}catch(e){}publishUsers();$('auth-log-webhook-status').textContent='Saved to users.json when GitHub publishing succeeds; local fallback saved on this computer.';});
+ ready.then(()=>{const el=$('auth-log-webhook');if(el)el.value=logWebhookUrl||localStorage.getItem('acct_activity_log_webhook_v1')||'';window.__acctLogWebhookUrl=el?.value||'';});
  $('auth-gh-save').addEventListener('click',()=>{const v=$('auth-gh-token').value.trim();if(v){try{localStorage.setItem(GH_TOKEN_KEY,v);}catch(e){}$('auth-gh-token').value='';}publishUsers();});
  if(ghToken())ghStatus('Token saved on this computer. Changes are published automatically.');
  $('auth-download-users').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({users},null,2)],{type:'application/json'}));a.download='users.json';document.body.appendChild(a);a.click();a.remove();});
@@ -2287,4 +2312,69 @@ body { min-height: 100vh !important; }
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script id="activity-logs-system-v1">
+const ACTIVITY_LOG_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbx87Q7FD8V6Vayx_0Vcu7IRMa56jDsFMsE72aPcpgrGfzCboFQ1RkAzj4jjdF2gKQYhUQ/exec";
+(()=>{
+ 'use strict';
+ const KEY='acct_activity_logs_v1', SESSION='acct_converter_local_session_v1', WEBHOOK_KEY='acct_activity_log_webhook_v1';
+ const $=id=>document.getElementById(id); let entries=[],central=[],identity={ip:'Unknown',location:'Unknown'},identityPromise=null;
+ const tabNames={bank:'Bank',purchase:'Purchase',sales:'Sales',expenses:'Expenses',gst2b:'GST Purchase Mapping',gstRecon:'GST Reconciliation',logs:'Admin / Logs'};
+ const session=()=>{try{return JSON.parse(sessionStorage.getItem(SESSION)||'null')}catch(e){return null}};
+ const currentTab=()=>tabNames[document.body.dataset.module]||document.body.dataset.module||'Unknown';
+ const device=()=>{const ua=navigator.userAgent||'';let os=/Windows/i.test(ua)?'Windows':/Mac OS|Macintosh/i.test(ua)?'macOS':/Android/i.test(ua)?'Android':/iPhone|iPad/i.test(ua)?'iOS':/Linux/i.test(ua)?'Linux':'Unknown OS';let br=/Edg\//i.test(ua)?'Edge':/Firefox\//i.test(ua)?'Firefox':/Chrome\//i.test(ua)?'Chrome':/Safari\//i.test(ua)?'Safari':'Browser';return os+' / '+br;};
+ const webhook=()=>{const fixed=String(ACTIVITY_LOG_WEBHOOK_URL||'').trim();if(fixed&&fixed!=='PASTE_WEB_APP_URL_HERE')return fixed;try{return window.__acctLogWebhookUrl||localStorage.getItem(WEBHOOK_KEY)||''}catch(e){return window.__acctLogWebhookUrl||''}};
+ async function getIdentity(){if(identityPromise)return identityPromise;identityPromise=(async()=>{try{const r=await fetch('https://ipapi.co/json/',{cache:'no-store'});if(r.ok){const d=await r.json();if(d.ip){identity={ip:d.ip,location:[d.city,d.region,d.country_name].filter(Boolean).join(', ')||'Unknown'};return identity;}}}catch(e){}try{const r=await fetch('https://api.ipify.org?format=json',{cache:'no-store'});if(r.ok){const d=await r.json();if(d.ip)identity={ip:d.ip,location:'Unknown'};}}catch(e){}return identity;})();return identityPromise;}
+ function loadLocal(){try{const x=JSON.parse(localStorage.getItem(KEY)||'[]');entries=Array.isArray(x)?x:[]}catch(e){entries=[]}return entries;}
+ function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(entries.slice(-500)))}catch(e){}}
+ async function log(action,tab){const u=session();if(!u)return;await getIdentity();const now=new Date();const item={timestamp:now.toISOString(),localDateTime:now.toLocaleString(),userId:u.id,ipAddress:identity.ip,location:identity.location,tabUsed:tab||currentTab(),action:String(action),device:device()};entries.push(item);entries=entries.slice(-500);saveLocal();const url=webhook();if(url){try{await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(item),keepalive:true});}catch(e){/* local fallback retained */}}return item;}
+ function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ function filtered(){const q=($('logs-user-filter')?.value||'').trim().toLowerCase(),t=$('logs-tab-filter')?.value||'',d=$('logs-date-filter')?.value||'';return [...central,...entries].filter((x,i,a)=>a.findIndex(y=>y.timestamp===x.timestamp&&y.userId===x.userId&&y.action===x.action)===i).filter(x=>(!q||String(x.userId).toLowerCase().includes(q))&&(!t||x.tabUsed===t)&&(!d||String(x.localDateTime||x.timestamp).slice(0,10)===d||String(x.timestamp).slice(0,10)===d)).sort((a,b)=>String(b.timestamp).localeCompare(String(a.timestamp)));}
+ function render(){const body=$('logs-table-body');if(!body)return;const rows=filtered();body.innerHTML=rows.length?rows.map(x=>'<tr><td>'+esc(x.localDateTime||x.timestamp)+'</td><td>'+esc(x.userId)+'</td><td>'+esc(x.ipAddress)+'</td><td>'+esc(x.location)+'</td><td>'+esc(x.tabUsed)+'</td><td>'+esc(x.action)+'</td><td>'+esc(x.device)+'</td></tr>').join(''):'<tr><td colspan="7">No matching activity logs.</td></tr>';const sel=$('logs-tab-filter');if(sel&&sel.options.length===1){[...new Set([...central,...entries].map(x=>x.tabUsed).filter(Boolean))].sort().forEach(v=>sel.add(new Option(v,v)));}}
+ async function refresh(){
+  loadLocal();const url=webhook();central=[];
+  if(url){
+   try{
+    const data=await new Promise((resolve,reject)=>{
+     const callback='__acctLogsJsonp_'+Date.now()+'_'+Math.random().toString(36).slice(2);
+     const script=document.createElement('script');let timer;
+     window[callback]=payload=>{clearTimeout(timer);delete window[callback];script.remove();resolve(payload);};
+     script.onerror=()=>{clearTimeout(timer);delete window[callback];script.remove();reject(new Error('Could not load central logs (check Web App deployment and URL).'));};
+     timer=setTimeout(()=>{delete window[callback];script.remove();reject(new Error('Central log request timed out.'));},15000);
+     script.src=url+(url.includes('?')?'&':'?')+'action=logs&callback='+encodeURIComponent(callback)+'&t='+Date.now();
+     document.head.appendChild(script);
+    });
+    central=Array.isArray(data.logs)?data.logs:(Array.isArray(data)?data:[]);
+    $('logs-status').textContent='Loaded '+central.length+' central and '+entries.length+' local record(s).';
+   }catch(e){$('logs-status').textContent='Central logs unavailable; showing local records. '+e.message;}
+  }else $('logs-status').textContent='No webhook configured; showing local records only.';
+  render();
+ }
+ window.renderActivityLogs=()=>{loadLocal();render();refresh();};
+ ['logs-user-filter','logs-tab-filter','logs-date-filter'].forEach(id=>$(id)?.addEventListener('input',render));
+ $('logs-refresh')?.addEventListener('click',refresh);
+ $('logs-clear')?.addEventListener('click',()=>{if(!confirm('Clear the latest 500 local activity logs on this computer? Central Google Sheets logs are not deleted.'))return;entries=[];saveLocal();render();$('logs-status').textContent='Local logs cleared. Central logs were not changed.';});
+ $('logs-export')?.addEventListener('click',()=>{const rows=filtered(),cols=['Date & Time','User ID','IP Address','Location','Tab Used','Action','Device'];const keys=['localDateTime','userId','ipAddress','location','tabUsed','action','device'];const csv=[cols,...rows.map(r=>keys.map(k=>r[k]??''))].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='Accounts_to_Tally_Activity_Logs.csv';a.click();URL.revokeObjectURL(a.href);});
+ // Sign-in event is logged only after the existing login handler has stored a valid session.
+ $('auth-login-form')?.addEventListener('submit',()=>setTimeout(()=>{if(session())log('Signed In','Authentication');},900));
+ // Logout must be recorded synchronously AFTER confirmation and BEFORE session removal.
+ window.__acctRecordSignout=(user)=>{
+  const u=user||session();if(!u)return;
+  const now=new Date();
+  const item={timestamp:now.toISOString(),localDateTime:now.toLocaleString(),userId:u.id||'Unknown',ipAddress:identity.ip,location:identity.location,tabUsed:'Authentication',action:'Signed Out',device:device()};
+  entries.push(item);entries=entries.slice(-500);saveLocal();
+  const url=webhook();if(url){
+   const body=JSON.stringify(item);
+   let sent=false;
+   try{if(navigator.sendBeacon)sent=navigator.sendBeacon(url,new Blob([body],{type:'text/plain;charset=UTF-8'}));}catch(e){}
+   if(!sent){try{fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=UTF-8'},body,keepalive:true}).catch(()=>{});}catch(e){}}
+  }
+  return item;
+ };
+ document.querySelectorAll('.module-tab').forEach(b=>b.addEventListener('click',()=>{const u=session();if(u)log('Opened Tab',tabNames[b.dataset.module]||b.dataset.module); }));
+ // Record meaningful conversion/reconciliation/export actions from visible controls.
+ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!session())return;const id=b.id||'',txt=(b.innerText||b.textContent||'').trim().replace(/\s+/g,' ');let action='';if(id==='go'||/convert/i.test(txt))action='Converted Bank PDF';else if(id==='gst-rec-run'||/run reconciliation|reconcile/i.test(txt))action='Ran GST Reconciliation';else if(id==='gst-rec-export'||/multi-sheet excel/i.test(txt))action='Downloaded Multi-Sheet Excel';else if(id==='dlx'||/download tally xml/i.test(txt))action='Generated / Downloaded Tally XML';else if(id==='cpx')action='Copied Tally XML';else if(/download.*template/i.test(txt))action='Downloaded Sample Template';else if(id==='auth-admin-btn')action='Opened User Administration';else if(id==='auth-create-form')action='Created User';if(action)log(action,currentTab());},true);
+ // Load local history and record an access when an authenticated session is restored on page load.
+ loadLocal();setTimeout(()=>{if(session())log('App Access / Session Resumed','Authentication');},650);
+})();
+</script>
 </body></html>
