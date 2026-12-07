@@ -2,7 +2,7 @@
 
 <html lang="en"><head><meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
-<title>Accounts to Tally — v48 API Authentication</title>
+<title>Bank Statement PDF to Tally XML (offline)</title>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--ink:#1c2230;--mute:#667085;--line:#e3e6ec;--acc:#1f6feb;--ok:#127a3d;--bad:#b42318}
 @media (prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1b2029;--ink:#e8ebf1;--mute:#98a2b3;--line:#2b3240;--acc:#5b9dff;--ok:#4cc38a;--bad:#ff7b72}}
@@ -581,13 +581,14 @@ html, body { height:auto !important; min-height:100% !important; overflow-y:auto
 </head><body><div id="auth-gate" role="dialog" aria-modal="true" aria-label="User login"><div class="auth-card">
 <h2>Accounting Converter Login</h2><div class="auth-muted">Sign in with your assigned user ID and password.</div>
 <form id="auth-login-form"><label for="auth-user">User ID</label><input id="auth-user" autocomplete="username" required><label for="auth-pass">Password</label><input id="auth-pass" type="password" autocomplete="current-password" required><button class="auth-btn" type="submit">Login</button><div id="auth-login-error" class="auth-error"></div></form>
-<div class="auth-muted" style="margin-top:14px">For initial setup, sign in with the administrator credentials supplied with this package.</div>
+<div class="auth-muted" style="margin-top:14px">Contact your administrator if you cannot sign in.</div>
 </div></div>
 <div id="auth-admin"><div class="auth-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><h2>User Administration</h2><div class="auth-muted">Create users and assign module access.</div></div><button type="button" class="auth-btn secondary" id="auth-admin-close" style="margin:0">Close</button></div>
-<div class="warn"><b>Administrator controls are managed by the secure Accounts to Tally API.</b> The legacy browser-based user editor has been disabled. User creation and permission changes must be performed through server-authorized API routes.</div></div>
-
+<div class="warn"><b>Publish users to GitHub:</b> Users are read from <code>users.json</code> in your GitHub repo. Paste a GitHub token once on this computer, and every change you make here is published automatically (live on all computers in about 1 minute). Passwords are visible in the repo; this is a simple ID/password gate, not secure.<input id="auth-gh-token" type="password" placeholder="GitHub token (paste once)" autocomplete="off" style="margin-top:8px"><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="auth-btn" id="auth-gh-save" style="margin:0">Save token &amp; publish now</button><button type="button" class="auth-btn secondary" id="auth-download-users" style="margin:0">Download users.json</button></div><div id="auth-gh-status" class="auth-muted" style="margin-top:8px"></div></div>
+<form id="auth-create-form"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>New user ID</label><input id="auth-new-id" required autocomplete="off"></div><div><label>Temporary password</label><input id="auth-new-pass" type="password" required autocomplete="new-password"></div></div><label>Access level</label><select id="auth-new-role"><option value="user">Standard user</option><option value="admin">Administrator</option></select>
+<div class="module-picks"><label><input type="checkbox" value="bank" checked> Bank</label><label><input type="checkbox" value="purchase" checked> Purchase</label><label><input type="checkbox" value="sales" checked> Sales</label><label><input type="checkbox" value="expenses" checked> Expenses</label><label><input type="checkbox" value="gst2b" checked> GST Purchase Mapping</label><label><input type="checkbox" value="gstRecon" checked> GST Reconciliation</label></div><div id="auth-access-preview" style="margin-top:10px;padding:10px;border:1px solid var(--line,#ddd);border-radius:8px;font-size:13px"><b>Tabs visible for this user:</b> <span id="auth-access-preview-text">Bank, Purchase, Sales, Expenses, GST</span></div><button class="auth-btn" type="submit">Create user</button><span id="auth-create-msg" class="auth-error"></span></form>
 <h3 style="margin:20px 0 6px">Activity Logs – Central Storage</h3><div class="auth-muted">Paste your Google Apps Script Web App URL. Activity records include user ID, IP address and approximate location, module, action and browser/device. Inform users that this audit logging is enabled.</div><input id="auth-log-webhook" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="margin-top:8px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><button type="button" class="auth-btn" id="auth-log-webhook-save" style="margin:0">Save Log Webhook URL</button><span id="auth-log-webhook-status" class="auth-muted"></span></div>
-<h3 style="margin:20px 0 6px">Change administrator password</h3><h3 style="margin:20px 0 6px">Existing users</h3><div id="auth-user-list"></div></div></div>
+<h3 style="margin:20px 0 6px">Change administrator password</h3><form id="auth-change-admin"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>Current password</label><input id="auth-admin-old" type="password" required></div><div><label>New password (minimum 8 characters)</label><input id="auth-admin-new" type="password" required></div></div><button class="auth-btn" type="submit">Change password</button><span id="auth-admin-pass-msg" class="auth-error"></span></form><h3 style="margin:20px 0 6px">Existing users</h3><div id="auth-user-list"></div></div></div>
 <button id="auth-admin-btn" type="button">Admin / Users</button><button id="auth-signout-btn" type="button" title="Sign out of this account">Sign out</button><div class="wrap">
 <div class="app-fixed-header">
 <h1>Accounts to Tally</h1>
@@ -2076,94 +2077,140 @@ function buildCsv(txns) {
   }
   function download(name,text,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type}));a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   function exportCSV(){const cols=['date','invoice','party','ledger','item','hsn','qty','rate','taxable','gstRate','cgst','sgst','igst','total'];const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const out=[cols.join(',')];state.rows.forEach(r=>out.push(cols.map(k=>q(r[k])).join(',')));download(state.module+'_review.csv','\ufeff'+out.join('\r\n'),'text/csv');}
-  if (typeof updateTallyVoucherModeVisibility === "function") updateTallyVoucherModeVisibility();
+  // v49.1: this function was called but never defined in v48 (ReferenceError that stopped initTemplates()).
+  function updateTallyVoucherModeVisibility(){
+    const fld=$('doc-bulk-field');if(!fld)return;
+    const f=fld.value,isType=f==='gstVoucherType',isMode=f==='tallyVoucherMode';
+    const l=$('doc-bulk-ledger'),t=$('doc-bulk-voucher-type'),m=$('doc-bulk-voucher-mode');
+    if(l)l.hidden=isType||isMode;if(t)t.hidden=!isType;if(m)m.hidden=!isMode;
+  }
+  updateTallyVoucherModeVisibility();
   initTemplates();
 })();
 </script>
-<script id="v48-api-auth-client">
+<script>
 (()=>{
- 'use strict';
- const SESSION='acct_converter_local_session_v1';
+ const STORE='acct_converter_local_users_v1', SESSION='acct_converter_local_session_v1';
  const modules=['bank','purchase','sales','expenses','gst2b','gstRecon'];
+ const labels={bank:'Bank',purchase:'Purchase',sales:'Sales',expenses:'Expenses',gst2b:'GST Purchase Mapping',gstRecon:'GST Reconciliation'};
  const $=id=>document.getElementById(id);
- const api=async(path,options={})=>{
-   const response=await fetch(path,{
-     credentials:'same-origin',
-     cache:'no-store',
-     ...options,
-     headers:{'Content-Type':'application/json',...(options.headers||{})}
-   });
-   let data={};
-   try{data=await response.json();}catch(_){}
-   if(!response.ok) throw new Error(data.error||data.message||`Request failed (${response.status})`);
-   return data;
- };
- const normaliseUser=data=>{
-   const u=data?.user||data?.account||data;
-   if(!u||!u.id) throw new Error('The API did not return an authenticated user.');
-   return {id:String(u.id),role:u.role==='admin'?'admin':'user',modules:Array.isArray(u.modules)?u.modules:[]};
- };
- const active=()=>{try{return JSON.parse(sessionStorage.getItem(SESSION)||'null')}catch(_){return null}};
- const setSession=u=>sessionStorage.setItem(SESSION,JSON.stringify({id:u.id,role:u.role,modules:u.modules||[]}));
- const applyAccess=u=>{
-   const allowed=u.role==='admin'?modules:u.modules.filter(m=>modules.includes(m));
-   document.querySelectorAll('.module-tab').forEach(b=>{
-     const permitted=b.dataset.module==='logs'?u.role==='admin':allowed.includes(b.dataset.module);
-     b.style.display=permitted?'':'none'; b.disabled=!permitted;
-     b.setAttribute('aria-hidden',permitted?'false':'true');
-   });
-   if(!allowed.length){
-     $('auth-gate').style.display='flex';
-     $('auth-login-error').textContent='This account has no module access. Ask the administrator.';
-     return false;
-   }
+ const DEFAULT_USERS=[]; // v49: no built-in admin; all users come from the Google Sheet login service
+ let users=DEFAULT_USERS.slice();
+ // Users are read from users.json in the same folder (the GitHub repo), so every computer sees the same list.
+ let loadInfo='',sheetMode=false,appsMode=false,appsUrl='',logWebhookUrl='';
+ // ---- Google Sheet users (optional): set sheetCsvUrl in config.json ----
+ function parseCSV(t){const rows=[];let row=[],f='',q=false;t=t.replace(/^\uFEFF/,'');for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;}else if(c==='"')q=true;else if(c===','){row.push(f);f='';}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f='';}else f+=c;}if(f!==''||row.length){row.push(f);rows.push(row);}return rows;}
+ function parseSheetUsers(text){
+  const rows=parseCSV(text).filter(r=>r.some(c=>String(c).trim()));
+  if(rows.length<2)return [];
+  const head=rows[0].map(h=>String(h).trim().toLowerCase().replace(/[^a-z]/g,''));
+  const col=names=>head.findIndex(h=>names.includes(h));
+  const ci=col(['id','userid','username','user','loginid']),cp=col(['password','pass','pwd']),cr=col(['role','type']),cm=col(['modules','module','tabs','access']);
+  if(ci<0||cp<0)return [];
+  const alias={gst:'gst2b',gst2a:'gst2b',gstr2a:'gst2b',gstr2b:'gst2b'};
+  const out=[];
+  rows.slice(1).forEach(r=>{
+   const id=String(r[ci]||'').trim(),pw=String(r[cp]||'').trim();
+   if(!id||!pw)return;
+   const role=cr>=0&&/admin/i.test(r[cr]||'')?'admin':'user';
+   let mods=modules.slice();
+   if(role!=='admin'&&cm>=0){const list=String(r[cm]||'').toLowerCase().split(/[,;|\s]+/).filter(Boolean).map(m=>alias[m]||m);if(list.length&&!list.includes('all'))mods=list.filter(m=>modules.includes(m));}
+   out.push({id,password:pw,role,modules:mods});
+  });
+  return out;
+ }
+ async function loadUsers(){
+  let cfg={},sheetErr='';
+  try{const r=await fetch('config.json?t='+Date.now(),{cache:'no-store'});if(r.ok)cfg=await r.json();}catch(e){}
+  if(cfg&&cfg.logWebhookUrl)logWebhookUrl=String(cfg.logWebhookUrl);
+  if(cfg&&cfg.appsScriptUrl){appsUrl=String(cfg.appsScriptUrl).trim();appsMode=true;sheetMode=true;users=[];loadInfo='Google Sheet login service';return;}
+  if(cfg&&cfg.sheetCsvUrl){
+   try{
+    const u=cfg.sheetCsvUrl+(cfg.sheetCsvUrl.includes('?')?'&':'?')+'t='+Date.now();
+    const r=await fetch(u,{cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const list=parseSheetUsers(await r.text());
+    if(!list.length)throw new Error('no user rows found; need header row id,password,role,modules');
+    users=list;sheetMode=true;loadInfo='Google Sheet loaded: '+list.length+' user(s)';return;
+   }catch(e){sheetErr='Google Sheet could not be read ('+e.message+'); ';}
+  }
+  // v49: fail closed - no users.json or local fallback.
+  loadInfo=sheetErr||'Login service is not configured (config.json missing or invalid)';return;
+  try{
+   const r=await fetch('users.json?t='+Date.now(),{cache:'no-store'});
+   if(!r.ok)throw new Error('no users.json');
+   const d=await r.json();
+   if(Array.isArray(d.users)&&d.users.length){users=d.users; if(d.logWebhookUrl)logWebhookUrl=String(d.logWebhookUrl); loadInfo=sheetErr+'users.json loaded: '+users.length+' user(s)';}else loadInfo=sheetErr+'users.json has no users list';
+  }catch(err){
+   loadInfo=sheetErr+((err&&err.name==='SyntaxError')?'users.json has a format error (check commas/quotes)':'users.json not found, so only the default admin works');
+   try{const l=JSON.parse(localStorage.getItem(STORE)||'null');if(l&&l.length)users=l;}catch(e){}
+  }
+ }
+ const ready=loadUsers();
+ function applySheetUI(){
+  if(!sheetMode)return;
+  const w=document.querySelector('#auth-admin .warn');
+  if(w)w.innerHTML='<b>Users are managed in Google Sheets.</b> Edit the sheet (columns: id, password, role, modules). '+(appsMode?'Changes take effect immediately.':'Changes appear within a few minutes.')+' No upload to GitHub is needed.';
+  $('auth-create-form').style.display='none';$('auth-change-admin').style.display='none';
+  const h=$('auth-change-admin').previousElementSibling;if(h)h.style.display='none';
+  if(appsMode){$('auth-user-list').style.display='none';const h2=$('auth-user-list').previousElementSibling;if(h2)h2.style.display='none';}
+ }
+ function save(){try{localStorage.setItem(STORE,JSON.stringify(users));}catch(e){} if(!sheetMode)publishUsers();}
+ // ---- Publish users.json to the GitHub repo (needs a GitHub token saved on the admin's computer) ----
+ const GH_OWNER=location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'muralilikes';
+ const GH_REPO=(location.hostname.endsWith('.github.io')&&location.pathname.split('/')[1])||'accounts-to-tally';
+ const GH_TOKEN_KEY='acct_converter_gh_token_v1';
+ const ghToken=()=>{try{return localStorage.getItem(GH_TOKEN_KEY)||''}catch(e){return ''}};
+ function ghStatus(msg,bad){const el=$('auth-gh-status');if(el){el.textContent=msg;el.style.color=bad?'#b91c1c':'#166534';}}
+ let publishChain=Promise.resolve();
+ function publishUsers(){
+  const tok=ghToken();
+  if(!tok){ghStatus('Saved in this browser only. Paste a GitHub token above to publish to all computers.',true);return publishChain;}
+  publishChain=publishChain.then(async()=>{
+   ghStatus('Publishing to GitHub...');
+   try{
+    const api='https://api.github.com/repos/'+GH_OWNER+'/'+GH_REPO+'/contents/users.json';
+    const h={Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'};
+    let sha;
+    const g=await fetch(api,{headers:h,cache:'no-store'});
+    if(g.ok){sha=(await g.json()).sha;}else if(g.status!==404){throw new Error('GitHub said '+g.status+(g.status===401?' (token invalid)':''));}
+    const content=btoa(unescape(encodeURIComponent(JSON.stringify({users,logWebhookUrl:(document.getElementById('auth-log-webhook')?.value||logWebhookUrl||'').trim()},null,2)+'\n')));
+    const r=await fetch(api,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},h),body:JSON.stringify({message:'Update users',content,sha})});
+    if(!r.ok)throw new Error('GitHub said '+r.status+(r.status===401?' (token invalid)':(r.status===403||r.status===404)?' (token needs Contents: Read and write access to this repo)':''));
+    ghStatus('Published. Live on all computers in about 1 minute.');
+   }catch(e){ghStatus('Publish failed: '+e.message+'. You can use Download users.json instead.',true);}
+  });
+  return publishChain;
+ }
+ function active(){try{return JSON.parse(sessionStorage.getItem(SESSION)||'null')}catch(e){return null}}
+ function setSession(u){sessionStorage.setItem(SESSION,JSON.stringify({id:u.id,role:u.role,modules:u.modules||[]}));}
+ function applyAccess(u){
+   const allowed=u.role==='admin'?modules:(u.modules||[]);
+   document.querySelectorAll('.module-tab').forEach(b=>{const permitted=b.dataset.module==='logs'?u.role==='admin':allowed.includes(b.dataset.module);b.style.display=permitted?'':'none';b.disabled=!permitted; b.setAttribute('aria-hidden',permitted?'false':'true');});
+   if(!allowed.length){$('auth-gate').style.display='flex';$('auth-login-error').textContent='This account has no module access. Ask the administrator.';return false;}
    const current=document.querySelector('.module-tab.active')?.dataset.module;
-   const permitted=current==='logs'?u.role==='admin':allowed.includes(current);
-   if(!permitted) document.querySelector('.module-tab[data-module="'+allowed[0]+'"]')?.click();
-   $('auth-gate').style.display='none';
-   // User administration must be implemented and authorized by the Worker API.
-   $('auth-admin-btn').style.display='none';
-   $('auth-signout-btn').style.display='block';
-   const logs=$('activity-logs-tab'); if(logs) logs.style.display=u.role==='admin'?'':'none';
-   return true;
- };
- document.querySelectorAll('.module-tab').forEach(b=>b.addEventListener('click',e=>{
-   const u=active(); if(!u)return;
-   const permitted=b.dataset.module==='logs'?u.role==='admin':(u.role==='admin'||(u.modules||[]).includes(b.dataset.module));
-   if(!permitted){e.preventDefault();e.stopImmediatePropagation();}
- },true));
- $('auth-login-form').addEventListener('submit',async e=>{
-   e.preventDefault();
-   const id=$('auth-user').value.trim(),password=$('auth-pass').value;
-   const error=$('auth-login-error'); error.textContent='Signing in…';
-   try{
-     const data=await api('/api/login',{method:'POST',body:JSON.stringify({id,password})});
-     const user=normaliseUser(data);
-     setSession(user); error.textContent='';
-     if(!applyAccess(user)) await api('/api/logout',{method:'POST',body:'{}'}).catch(()=>{});
-   }catch(err){error.textContent=err.message==='Invalid credentials'?'Invalid user ID or password.':err.message;}
- });
- $('auth-signout-btn').addEventListener('click',async()=>{
-   if(!confirm('Sign out of '+(active()?.id||'this account')+'?'))return;
-   if(typeof window.recordConfirmedSignOut==='function')window.recordConfirmedSignOut();
-   try{await api('/api/logout',{method:'POST',body:'{}'});}catch(_){}
-   sessionStorage.removeItem(SESSION);
-   $('auth-admin').style.display='none'; $('auth-signout-btn').style.display='none';
-   if($('activity-logs-tab'))$('activity-logs-tab').style.display='none';
-   $('auth-login-form').reset(); $('auth-login-error').textContent='You have signed out.';
-   $('auth-gate').style.display='flex';
- });
- // Do not load users.json, compare passwords in the browser, or store credentials/tokens locally.
- // Restore the session only from the server's HttpOnly session cookie.
- (async()=>{
-   try{
-     const data=await api('/api/me',{method:'GET',headers:{}});
-     const user=normaliseUser(data); setSession(user); applyAccess(user);
-   }catch(_){
-     sessionStorage.removeItem(SESSION);
-     $('auth-gate').style.display='flex';
-   }
- })();
+   const currentPermitted=current==='logs'?u.role==='admin':allowed.includes(current);
+   if(!currentPermitted){const first=document.querySelector('.module-tab[data-module="'+allowed[0]+'"]');first?.click();}
+   $('auth-gate').style.display='none';$('auth-admin-btn').style.display=u.role==='admin'?'block':'none';const logsTab=$('activity-logs-tab');if(logsTab)logsTab.style.display=u.role==='admin'?'':'none';$('auth-signout-btn').style.display='block';return true;
+ }
+ $('auth-login-form').addEventListener('submit',async e=>{e.preventDefault();await ready;const id=$('auth-user').value.trim(),pw=$('auth-pass').value;let u=null;if(appsMode){try{$('auth-login-error').textContent='Checking...';const r=await fetch(appsUrl+(appsUrl.includes('?')?'&':'?')+'action=login&id='+encodeURIComponent(id)+'&password='+encodeURIComponent(pw)+'&t='+Date.now(),{cache:'no-store'});const d=await r.json();if(d&&d.ok){u={id:d.id,role:d.role,modules:d.modules||[]};}else{$('auth-login-error').textContent='Invalid user ID or password.'+((d&&d.error&&d.error!=='invalid')?' ['+d.error+']':'');return;}}catch(err){$('auth-login-error').textContent='Could not reach the Google Sheet login service ('+err.message+'). Check the Web app URL in config.json and that access is set to Anyone.';return;}}else{u=users.find(x=>x.id.toLowerCase()===id.toLowerCase()&&x.password===pw);if(!u){$('auth-login-error').textContent='Invalid user ID or password.'+(loadInfo?' ['+loadInfo+']':'');return;}}setSession(u);$('auth-login-error').textContent='';applyAccess(u);});
+ function renderUsers(){const host=$('auth-user-list');host.innerHTML='';users.forEach(u=>{const row=document.createElement('div');row.className='user-row';const access=u.role==='admin'?'All modules':(u.modules||[]).map(m=>labels[m]).join(', ')||'No modules';row.innerHTML='<b></b><span></span><span></span><span></span>';row.children[0].textContent=u.id;row.children[1].textContent=u.role;row.children[2].textContent=access;if(sheetMode){row.children[3].textContent='Google Sheet';}else if(u.id!=='admin'){const del=document.createElement('button');del.type='button';del.className='auth-btn secondary';del.style.margin='0';del.textContent='Delete';del.addEventListener('click',()=>{if(confirm('Delete user '+u.id+'?')){users=users.filter(x=>x.id!==u.id);save();renderUsers();}});row.children[3].appendChild(del);}else row.children[3].textContent='Protected';host.appendChild(row);});}
+ $('auth-change-admin').addEventListener('submit',e=>{e.preventDefault();const sess=active(),admin=users.find(x=>x.id===sess?.id&&x.role==='admin');if(!admin||admin.password!==$('auth-admin-old').value){$('auth-admin-pass-msg').textContent='Current password is incorrect.';return;}const np=$('auth-admin-new').value;if(np.length<8){$('auth-admin-pass-msg').textContent='New password must be at least 8 characters.';return;}admin.password=np;save();$('auth-change-admin').reset();$('auth-admin-pass-msg').textContent='Administrator password changed.';});
+ const roleSelect=$('auth-new-role'), moduleChecks=[...document.querySelectorAll('#auth-admin .module-picks input')];
+ function updateAccessPreview(){const isAdmin=roleSelect.value==='admin';moduleChecks.forEach(c=>{c.disabled=isAdmin;if(isAdmin)c.checked=true;});const selected=isAdmin?modules:moduleChecks.filter(c=>c.checked).map(c=>c.value);$('auth-access-preview-text').textContent=selected.length?selected.map(m=>labels[m]).join(', '):'No tabs selected';$('auth-access-preview').style.opacity=isAdmin?'.8':'1';}
+ roleSelect.addEventListener('change',updateAccessPreview);moduleChecks.forEach(c=>c.addEventListener('change',updateAccessPreview));updateAccessPreview();
+ // Block unauthorized tab clicks before the module-switch handler runs.
+ document.querySelectorAll('.module-tab').forEach(b=>b.addEventListener('click',e=>{const sess=active();if(!sess)return;const allowed=sess.role==='admin'?modules:(sess.modules||[]);if(b.dataset.module==='logs'?sess.role!=='admin':!allowed.includes(b.dataset.module)){e.preventDefault();e.stopImmediatePropagation();}} ,true));
+ $('auth-create-form').addEventListener('submit',e=>{e.preventDefault();const id=$('auth-new-id').value.trim(),pw=$('auth-new-pass').value,role=$('auth-new-role').value,mods=[...document.querySelectorAll('#auth-admin .module-picks input:checked')].map(x=>x.value);if(!/^[a-zA-Z0-9._-]{3,32}$/.test(id)){$('auth-create-msg').textContent='Use 3–32 letters, numbers, dot, underscore or hyphen.';return;}if(pw.length<8){$('auth-create-msg').textContent='Password must be at least 8 characters.';return;}if(users.some(x=>x.id.toLowerCase()===id.toLowerCase())){$('auth-create-msg').textContent='That user ID already exists.';return;}if(role==='user'&&!mods.length){$('auth-create-msg').textContent='Select at least one module.';return;}users.push({id,password:pw,role,modules:role==='admin'?modules.slice():mods});save();$('auth-create-form').reset();document.querySelectorAll('#auth-admin .module-picks input').forEach(x=>{x.checked=true;x.disabled=false;});roleSelect.value='user';updateAccessPreview();$('auth-create-msg').textContent='User created.';renderUsers();});
+ $('auth-admin-btn').addEventListener('click',()=>{applySheetUI();renderUsers();$('auth-admin').style.display='flex';});$('auth-admin-close').addEventListener('click',()=>$('auth-admin').style.display='none');
+ $('auth-signout-btn').addEventListener('click',()=>{if(!confirm('Sign out of '+(active()?.id||'this account')+'?'))return;if(typeof window.recordConfirmedSignOut==='function')window.recordConfirmedSignOut();sessionStorage.removeItem(SESSION);$('auth-admin').style.display='none';$('auth-admin-btn').style.display='none';$('auth-signout-btn').style.display='none';if($('activity-logs-tab'))$('activity-logs-tab').style.display='none';$('auth-login-form').reset();$('auth-login-error').textContent='You have signed out.';$('auth-gate').style.display='flex';});
+ // Admin bootstrap credentials can be changed by creating a replacement admin and deleting/replacing local storage only manually; prevent accidental deletion of bootstrap.
+ ready.then(()=>{const u=active();if(u){const current=appsMode?u:users.find(x=>x.id===u.id);if(current)applyAccess(current);else sessionStorage.removeItem(SESSION);}});
+ $('auth-log-webhook-save').addEventListener('click',()=>{logWebhookUrl=$('auth-log-webhook').value.trim();window.__acctLogWebhookUrl=logWebhookUrl;try{localStorage.setItem('acct_activity_log_webhook_v1',logWebhookUrl);}catch(e){}publishUsers();$('auth-log-webhook-status').textContent='Saved to users.json when GitHub publishing succeeds; local fallback saved on this computer.';});
+ ready.then(()=>{const el=$('auth-log-webhook');if(el)el.value=logWebhookUrl||localStorage.getItem('acct_activity_log_webhook_v1')||'';window.__acctLogWebhookUrl=el?.value||'';});
+ $('auth-gh-save').addEventListener('click',()=>{const v=$('auth-gh-token').value.trim();if(v){try{localStorage.setItem(GH_TOKEN_KEY,v);}catch(e){}$('auth-gh-token').value='';}publishUsers();});
+ if(ghToken())ghStatus('Token saved on this computer. Changes are published automatically.');
+ $('auth-download-users').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({users},null,2)],{type:'application/json'}));a.download='users.json';document.body.appendChild(a);a.click();a.remove();});
 })();
 </script>
 
