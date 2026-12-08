@@ -2,7 +2,7 @@
 
 <html lang="en"><head><meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
-<title>v49.9 - Accounting Documents to Tally XML (offline)</title>
+<title>v49.25 - Purchase Sales Expenses Menu Layout Fix</title>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--ink:#1c2230;--mute:#667085;--line:#e3e6ec;--acc:#1f6feb;--ok:#127a3d;--bad:#b42318}
 @media (prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1b2029;--ink:#e8ebf1;--mute:#98a2b3;--line:#2b3240;--acc:#5b9dff;--ok:#4cc38a;--bad:#ff7b72}}
@@ -313,7 +313,7 @@ body[data-entry-mode="inventory"] #accounting-workspace .inventory-only{display:
 .party-dropdown-actions{display:flex;gap:7px;margin-bottom:8px}
 .party-dropdown-actions button{font-size:12px;padding:6px 9px}
 .party-dropdown-options{max-height:210px;overflow:auto;border-top:1px solid var(--line);padding-top:5px}
-.party-option{display:flex;align-items:center;gap:9px;padding:7px 5px;border-radius:6px;font-size:12px;cursor:pointer;overflow-wrap:anywhere}
+.party-option{display:flex;align-items:center;gap:9px;padding:7px 5px;border-radius:6px;font-size:12px;cursor:pointer;overflow-wrap:anywhere} .party-option[hidden]{display:none !important}
 .party-option:hover{background:var(--panel,rgba(127,127,127,.08))}
 .party-option input{margin:0;flex:0 0 auto}
 .party-option-name{flex:1;min-width:0}
@@ -733,6 +733,336 @@ div.fixed-review-hscroll-inner{height:1px !important;min-height:1px !important}
 <style id="v49-9-bulk-review-fixes">#accounting-workspace #doc-select-pending{white-space:nowrap;font-size:11px;padding:7px 10px}
 #accounting-workspace #doc-bulk-classification{min-width:145px}
 </style>
+
+<style id="v49-17-approved-ui">
+#accounting-workspace .review-import-upload-button{flex:0 0 auto;min-width:150px;max-width:190px;white-space:normal;line-height:1.25;padding:9px 12px;font-size:12px}
+@media(max-width:620px){
+ #accounting-workspace .review-import-upload-button{min-width:112px;max-width:130px;padding:7px;font-size:11px}
+}
+</style>
+
+<style id="v49-20-sticky-header-party-filter-fix">
+/* Keep sticky header clone aligned to the original GST review table. */
+#doc-sticky-head-overlay{box-sizing:border-box;contain:layout paint;pointer-events:auto}
+#doc-sticky-head-overlay table{table-layout:fixed!important;border-collapse:separate!important;border-spacing:0!important;margin:0!important}
+#doc-sticky-head-overlay thead th{box-sizing:border-box!important;vertical-align:top!important;overflow:hidden!important}
+#doc-sticky-head-overlay .review-column-head{box-sizing:border-box!important;width:100%!important;min-width:0!important}
+#doc-sticky-head-overlay .review-column-head>span{box-sizing:border-box!important;max-width:100%!important}
+#doc-sticky-head-overlay .review-column-update{flex-shrink:0!important}
+#accounting-workspace .party-option[hidden]{display:none!important}
+</style>
+<style id="v49-23-sticky-heading-update-same-cell-fix">
+/* Sticky clone lives under body, outside #accounting-workspace. Reapply the
+   same stacked heading + Update-button layout explicitly to the clone. */
+#doc-sticky-head-overlay table.invoice-review-table thead tr:not(.review-toolbar-row) > th {
+  vertical-align: top !important;
+  white-space: normal !important;
+  padding-top: 7px !important;
+  padding-bottom: 8px !important;
+}
+#doc-sticky-head-overlay .review-column-head {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 74px !important;
+  box-sizing: border-box !important;
+}
+#doc-sticky-head-overlay .review-column-head > span {
+  display: flex !important;
+  align-items: flex-start !important;
+  width: 100% !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
+  overflow: hidden !important;
+  white-space: normal !important;
+  overflow-wrap: break-word !important;
+  line-height: 17px !important;
+  font-size: 11px !important;
+  box-sizing: border-box !important;
+}
+#doc-sticky-head-overlay .review-column-head > .review-column-update {
+  display: inline-flex !important;
+  position: static !important;
+  float: none !important;
+  align-self: flex-start !important;
+  flex: 0 0 76px !important;
+  width: 76px !important;
+  min-width: 76px !important;
+  max-width: 76px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  max-height: 32px !important;
+  margin: 0 !important;
+  padding: 0 6px !important;
+  box-sizing: border-box !important;
+}
+</style>
+
+<style id="v49-25-purchase-sales-expenses-compact-layout">
+/* v49.24 — compact top controls for Purchase/Sales/Expenses and GST import */
+#accounting-workspace .gst-import-layout{
+  display:grid;
+  grid-template-columns:minmax(150px, .72fr) minmax(175px, .82fr) minmax(300px, 1.55fr);
+  gap:8px;
+  align-items:stretch;
+  margin:7px 0 10px;
+}
+#accounting-workspace .gst-import-layout.gst-mode-layout .gst-import-section,
+#accounting-workspace .gst-import-layout.gst-mode-layout #gst2b-controls{display:contents}
+#accounting-workspace .gst-import-layout.gst-mode-layout #gst2b-controls{margin:0;padding:0;border:0;background:transparent}
+#accounting-workspace .gst-import-layout.gst-mode-layout #gst2b-controls[hidden]{display:none}
+#accounting-workspace .gst-import-layout.gst-mode-layout #gst2b-controls > div:nth-child(n+3),
+#accounting-workspace .gst-import-layout.gst-mode-layout #gst2b-controls .gst2b-hint{display:none!important}
+#accounting-workspace .gst-import-layout.gst-mode-layout #gst2b-controls > div:nth-child(-n+2),
+#accounting-workspace .gst-import-layout .gst-import-upload{
+  min-width:0;
+  min-height:68px;
+  box-sizing:border-box;
+  padding:7px 9px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:var(--surface);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+#accounting-workspace .gst-import-layout.gst-mode-layout #gst2b-controls label{
+  display:block;margin:0 0 4px;font-size:11px;line-height:1.2;font-weight:600;
+}
+#accounting-workspace .gst-import-layout.gst-mode-layout #gst2b-controls select{
+  width:100%;min-width:0;min-height:32px;height:32px;padding:4px 8px;font-size:12px;
+}
+#accounting-workspace .gst-import-layout .gst-import-upload .file-upload-toolbar{
+  display:flex;align-items:center;gap:6px;width:100%;height:100%;margin:0;
+}
+#accounting-workspace .gst-import-layout .gst-import-upload .doc-dropzone{
+  flex:1 1 auto;min-width:0;min-height:48px;height:48px;box-sizing:border-box;
+  padding:5px 8px;display:flex;flex-direction:row;flex-wrap:nowrap;
+  align-items:center;justify-content:flex-start;gap:6px;text-align:left;border-radius:7px;
+}
+#accounting-workspace .gst-import-layout .gst-import-upload .doc-dropzone .drop-icon{font-size:17px;flex:0 0 auto}
+#accounting-workspace .gst-import-layout .gst-import-upload .doc-dropzone strong{font-size:11px;line-height:1.2}
+#accounting-workspace .gst-import-layout .gst-import-upload .doc-dropzone .small{display:none}
+#accounting-workspace .gst-import-layout .gst-import-upload .drop-file-list{
+  flex:0 1 auto;min-width:0;padding:0;font-size:10px;line-height:1.2;text-align:left;overflow:hidden;text-overflow:ellipsis;
+}
+#accounting-workspace .gst-import-layout .gst-import-upload .template-icon-button{
+  min-width:54px;min-height:48px;padding:4px 6px;gap:1px;font-size:9px;border-radius:7px;
+}
+#accounting-workspace .gst-import-layout .gst-import-upload .template-icon-button span:first-child{font-size:16px}
+#accounting-workspace .gst-import-layout .review-import-upload-button{
+  min-height:48px;padding:5px 8px;font-size:10px;line-height:1.2;white-space:normal;max-width:112px;
+}
+@media(max-width:760px){
+  #accounting-workspace .gst-import-layout{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #accounting-workspace .gst-import-layout.gst-mode-layout .gst-import-upload{grid-column:1/-1}
+}
+@media(max-width:480px){
+  #accounting-workspace .gst-import-layout{grid-template-columns:1fr}
+  #accounting-workspace .gst-import-layout.gst-mode-layout .gst-import-upload{grid-column:auto}
+  #accounting-workspace .gst-import-layout .gst-import-upload .file-upload-toolbar{flex-wrap:wrap}
+  #accounting-workspace .gst-import-layout .gst-import-upload .doc-dropzone{flex-basis:100%}
+}
+
+</style>
+
+<style id="v49-26-purchase-tab-controls-single-row">
+/* v49.26: flatten nested control wrappers so the two selectors and uploader
+   occupy three peer columns instead of being squeezed into the first grid cell. */
+#accounting-workspace .gst-import-layout{
+  display:grid!important;
+  grid-template-columns:minmax(170px,.78fr) minmax(190px,.88fr) minmax(390px,1.7fr);
+  gap:10px;align-items:stretch;width:100%;
+}
+#accounting-workspace .gst-import-layout .gst-import-section{display:contents!important}
+#accounting-workspace .gst-import-layout #gst2b-controls:not([hidden]){
+  display:contents!important;margin:0;padding:0;border:0;background:transparent;
+}
+#accounting-workspace .gst-import-layout #gst2b-controls[hidden]{display:none!important}
+#accounting-workspace .gst-import-layout #gst2b-controls:not([hidden])>div:nth-child(n+3),
+#accounting-workspace .gst-import-layout #gst2b-controls:not([hidden])>.gst2b-hint{display:none!important}
+#accounting-workspace .gst-import-layout #gst2b-controls:not([hidden])>div:nth-child(-n+2){
+  display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:72px;
+  box-sizing:border-box;padding:9px 11px;border:1px solid var(--line);
+  border-radius:9px;background:var(--surface);
+}
+#accounting-workspace .gst-import-layout #gst2b-controls:not([hidden]) label{
+  display:block;margin:0 0 6px;font-size:12px;line-height:1.2;font-weight:600;
+}
+#accounting-workspace .gst-import-layout #gst2b-controls:not([hidden]) select{
+  width:100%;min-width:0;height:36px;min-height:36px;padding:5px 9px;font-size:13px;
+}
+#accounting-workspace .gst-import-layout .gst-import-upload{
+  min-width:0;min-height:72px;box-sizing:border-box;padding:8px 10px;
+  border:1px solid var(--line);border-radius:9px;background:var(--surface);
+}
+#accounting-workspace .gst-import-layout .gst-import-upload .file-upload-toolbar{
+  display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:8px;
+  width:100%;height:100%;margin:0;
+}
+#accounting-workspace .gst-import-layout .gst-import-upload .doc-dropzone{
+  flex:1 1 auto;min-width:0;width:auto;height:52px;min-height:52px;
+  box-sizing:border-box;padding:6px 10px;display:flex;flex-direction:row;
+  flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:8px;
+  text-align:left;border-radius:8px;
+}
+#accounting-workspace .gst-import-layout .gst-import-upload .doc-dropzone .drop-icon{font-size:18px;flex:0 0 auto}
+#accounting-workspace .gst-import-layout .gst-import-upload .doc-dropzone strong{font-size:12px;line-height:1.2}
+#accounting-workspace .gst-import-layout .gst-import-upload .doc-dropzone .small{display:none}
+#accounting-workspace .gst-import-layout .gst-import-upload .drop-file-list{
+  flex:0 1 auto;min-width:0;padding:0;font-size:10px;line-height:1.2;
+  text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+#accounting-workspace .gst-import-layout .gst-import-upload .review-import-upload-button{
+  flex:0 0 104px;width:104px;min-width:104px;max-width:104px;min-height:52px;
+  padding:5px 7px;font-size:10px;line-height:1.2;white-space:normal;
+}
+#accounting-workspace .gst-import-layout .gst-import-upload .template-icon-button{
+  flex:0 0 62px;width:62px;min-width:62px;min-height:52px;padding:4px 6px;
+  gap:2px;font-size:10px;border-radius:8px;
+}
+#accounting-workspace .gst-import-layout .gst-import-upload .template-icon-button span:first-child{font-size:17px}
+@media(max-width:900px){
+  #accounting-workspace .gst-import-layout{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #accounting-workspace .gst-import-layout .gst-import-upload{grid-column:1/-1}
+}
+@media(max-width:560px){
+  #accounting-workspace .gst-import-layout{grid-template-columns:1fr}
+  #accounting-workspace .gst-import-layout .gst-import-upload{grid-column:auto}
+  #accounting-workspace .gst-import-layout .gst-import-upload .file-upload-toolbar{flex-wrap:wrap}
+  #accounting-workspace .gst-import-layout .gst-import-upload .doc-dropzone{flex-basis:100%}
+}
+</style>
+
+<style id="purchase-sales-expenses-gst-mapping-visual-parity">
+/* Visual parity with the GST Purchase Mapping upload toolbar.
+   GST-only selectors remain hidden outside the GST Purchase Mapping module. */
+#accounting-workspace:not([hidden]) .gst-import-layout:not(.gst-mode-layout){
+  display:block;width:100%;margin:8px 0 12px;
+}
+#accounting-workspace:not([hidden]) .gst-import-layout:not(.gst-mode-layout) > .gst-import-section{
+  display:none!important;
+}
+#accounting-workspace:not([hidden]) .gst-import-layout:not(.gst-mode-layout) > .gst-import-upload{
+  display:block;width:100%;min-width:0;box-sizing:border-box;
+  padding:7px 9px;border:1px solid var(--line);border-radius:10px;background:var(--surface);
+}
+#accounting-workspace:not([hidden]) .gst-import-layout:not(.gst-mode-layout) .file-upload-toolbar{
+  display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:8px;
+  width:100%;height:100%;margin:0;
+}
+#accounting-workspace:not([hidden]) .gst-import-layout:not(.gst-mode-layout) .doc-dropzone{
+  display:flex;flex:1 1 auto;flex-direction:row;flex-wrap:nowrap;align-items:center;
+  justify-content:flex-start;gap:8px;min-width:0;width:auto;height:64px;min-height:64px!important;
+  box-sizing:border-box;padding:6px 10px;text-align:left;border-radius:8px;
+}
+#accounting-workspace:not([hidden]) .gst-import-layout:not(.gst-mode-layout) .doc-dropzone .drop-icon{font-size:18px;line-height:1;flex:0 0 auto}
+#accounting-workspace:not([hidden]) .gst-import-layout:not(.gst-mode-layout) .doc-dropzone strong{font-size:12px;line-height:1.2}
+#accounting-workspace:not([hidden]) .gst-import-layout:not(.gst-mode-layout) .doc-dropzone .small{display:none}
+#accounting-workspace:not([hidden]) .gst-import-layout:not(.gst-mode-layout) .doc-dropzone .drop-file-list{
+  flex:0 1 auto;min-width:0;padding:0;font-size:10px;line-height:1.2;text-align:left;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+#accounting-workspace:not([hidden]) .gst-import-layout:not(.gst-mode-layout) .review-import-upload-button{
+  flex:0 0 104px;width:104px;min-width:104px;max-width:104px;min-height:64px;
+  margin:0;padding:5px 7px;font-size:10px;line-height:1.2;white-space:normal;
+}
+#accounting-workspace:not([hidden]) .gst-import-layout:not(.gst-mode-layout) .template-icon-button{
+  flex:0 0 66px;width:66px;min-width:66px;min-height:64px;margin:0;
+  padding:5px 8px;font-size:10px;white-space:nowrap;
+}
+#accounting-workspace:not([hidden]) .gst-import-layout:not(.gst-mode-layout) .template-icon-button span:first-child{font-size:17px}
+@media(max-width:700px){
+  #accounting-workspace:not([hidden]) .gst-import-layout:not(.gst-mode-layout) .file-upload-toolbar{flex-wrap:wrap}
+  #accounting-workspace:not([hidden]) .gst-import-layout:not(.gst-mode-layout) .doc-dropzone{flex:1 1 100%;height:56px;min-height:56px!important}
+  #accounting-workspace:not([hidden]) .gst-import-layout:not(.gst-mode-layout) .review-import-upload-button{flex:1 1 auto;width:auto;min-width:0;max-width:none;min-height:44px}
+  #accounting-workspace:not([hidden]) .gst-import-layout:not(.gst-mode-layout) .template-icon-button{flex:0 0 66px;min-height:44px}
+}
+</style>
+
+<style id="v49-29-purchase-sales-expenses-upload-row-fix">
+/* The Purchase/Sales/Expenses tabs have only an upload toolbar here.
+   Do not inherit the three-column GST Mapping grid in these modules. */
+body[data-module="purchase"] #accounting-workspace .gst-import-layout,
+body[data-module="sales"] #accounting-workspace .gst-import-layout,
+body[data-module="expenses"] #accounting-workspace .gst-import-layout{
+  display:block!important; width:100%!important; margin:8px 0 12px!important;
+}
+body[data-module="purchase"] #accounting-workspace .gst-import-layout > .gst-import-section,
+body[data-module="sales"] #accounting-workspace .gst-import-layout > .gst-import-section,
+body[data-module="expenses"] #accounting-workspace .gst-import-layout > .gst-import-section{display:none!important}
+body[data-module="purchase"] #accounting-workspace .gst-import-layout > .gst-import-upload,
+body[data-module="sales"] #accounting-workspace .gst-import-layout > .gst-import-upload,
+body[data-module="expenses"] #accounting-workspace .gst-import-layout > .gst-import-upload{
+  display:block!important; width:100%!important; min-width:0!important; box-sizing:border-box!important;
+  padding:8px 10px!important; border:1px solid var(--line)!important; border-radius:10px!important;
+  background:var(--surface)!important;
+}
+body[data-module="purchase"] #accounting-workspace .gst-import-upload .file-upload-toolbar,
+body[data-module="sales"] #accounting-workspace .gst-import-upload .file-upload-toolbar,
+body[data-module="expenses"] #accounting-workspace .gst-import-upload .file-upload-toolbar{
+  display:flex!important; flex-direction:row!important; flex-wrap:nowrap!important; align-items:center!important;
+  gap:8px!important; width:100%!important; height:auto!important; margin:0!important;
+}
+body[data-module="purchase"] #accounting-workspace .gst-import-upload .doc-dropzone,
+body[data-module="sales"] #accounting-workspace .gst-import-upload .doc-dropzone,
+body[data-module="expenses"] #accounting-workspace .gst-import-upload .doc-dropzone{
+  display:flex!important; flex:1 1 auto!important; flex-direction:row!important; flex-wrap:nowrap!important;
+  align-items:center!important; justify-content:flex-start!important; gap:8px!important;
+  min-width:0!important; width:auto!important; height:64px!important; min-height:64px!important;
+  box-sizing:border-box!important; padding:6px 12px!important; text-align:left!important;
+}
+body[data-module="purchase"] #accounting-workspace .gst-import-upload .doc-dropzone .drop-icon,
+body[data-module="sales"] #accounting-workspace .gst-import-upload .doc-dropzone .drop-icon,
+body[data-module="expenses"] #accounting-workspace .gst-import-upload .doc-dropzone .drop-icon{font-size:18px!important;line-height:1!important;flex:0 0 auto!important}
+body[data-module="purchase"] #accounting-workspace .gst-import-upload .doc-dropzone strong,
+body[data-module="sales"] #accounting-workspace .gst-import-upload .doc-dropzone strong,
+body[data-module="expenses"] #accounting-workspace .gst-import-upload .doc-dropzone strong{font-size:12px!important;line-height:1.2!important;white-space:nowrap!important}
+body[data-module="purchase"] #accounting-workspace .gst-import-upload .doc-dropzone .small,
+body[data-module="sales"] #accounting-workspace .gst-import-upload .doc-dropzone .small,
+body[data-module="expenses"] #accounting-workspace .gst-import-upload .doc-dropzone .small{display:none!important}
+body[data-module="purchase"] #accounting-workspace .gst-import-upload .doc-dropzone .drop-file-list,
+body[data-module="sales"] #accounting-workspace .gst-import-upload .doc-dropzone .drop-file-list,
+body[data-module="expenses"] #accounting-workspace .gst-import-upload .doc-dropzone .drop-file-list{
+  flex:0 1 auto!important; min-width:0!important; padding:0!important; font-size:10px!important;
+  line-height:1.2!important; text-align:left!important; overflow:hidden!important; text-overflow:ellipsis!important; white-space:nowrap!important;
+}
+body[data-module="purchase"] #accounting-workspace .gst-import-upload .review-import-upload-button,
+body[data-module="sales"] #accounting-workspace .gst-import-upload .review-import-upload-button,
+body[data-module="expenses"] #accounting-workspace .gst-import-upload .review-import-upload-button{
+  flex:0 0 112px!important; width:112px!important; min-width:112px!important; max-width:112px!important;
+  min-height:64px!important; margin:0!important; padding:6px 8px!important; font-size:10px!important; line-height:1.2!important; white-space:normal!important;
+}
+body[data-module="purchase"] #accounting-workspace .gst-import-upload .template-icon-button,
+body[data-module="sales"] #accounting-workspace .gst-import-upload .template-icon-button,
+body[data-module="expenses"] #accounting-workspace .gst-import-upload .template-icon-button{
+  flex:0 0 66px!important; width:66px!important; min-width:66px!important; min-height:64px!important;
+  margin:0!important; padding:5px 8px!important; font-size:10px!important; white-space:nowrap!important;
+}
+body[data-module="purchase"] #accounting-workspace .gst-import-upload .template-icon-button span:first-child,
+body[data-module="sales"] #accounting-workspace .gst-import-upload .template-icon-button span:first-child,
+body[data-module="expenses"] #accounting-workspace .gst-import-upload .template-icon-button span:first-child{font-size:17px!important}
+@media(max-width:700px){
+ body[data-module="purchase"] #accounting-workspace .gst-import-upload .file-upload-toolbar,
+ body[data-module="sales"] #accounting-workspace .gst-import-upload .file-upload-toolbar,
+ body[data-module="expenses"] #accounting-workspace .gst-import-upload .file-upload-toolbar{flex-wrap:wrap!important}
+ body[data-module="purchase"] #accounting-workspace .gst-import-upload .doc-dropzone,
+ body[data-module="sales"] #accounting-workspace .gst-import-upload .doc-dropzone,
+ body[data-module="expenses"] #accounting-workspace .gst-import-upload .doc-dropzone{flex:1 1 100%!important;height:56px!important;min-height:56px!important}
+ body[data-module="purchase"] #accounting-workspace .gst-import-upload .review-import-upload-button,
+ body[data-module="sales"] #accounting-workspace .gst-import-upload .review-import-upload-button,
+ body[data-module="expenses"] #accounting-workspace .gst-import-upload .review-import-upload-button{flex:1 1 auto!important;width:auto!important;min-width:0!important;max-width:none!important;min-height:44px!important}
+ body[data-module="purchase"] #accounting-workspace .gst-import-upload .template-icon-button,
+ body[data-module="sales"] #accounting-workspace .gst-import-upload .template-icon-button,
+ body[data-module="expenses"] #accounting-workspace .gst-import-upload .template-icon-button{min-height:44px!important}
+}
+</style>
+
 </head><body><div id="auth-gate" role="dialog" aria-modal="true" aria-label="User login"><div class="auth-card">
 <h2>Accounting Converter Login</h2><div class="auth-muted">Sign in with your assigned user ID and password.</div>
 <form id="auth-login-form"><label for="auth-user">User ID</label><input id="auth-user" autocomplete="username" required><label for="auth-pass">Password</label><input id="auth-pass" type="password" autocomplete="current-password" required><button class="auth-btn" type="submit">Login</button><div id="auth-login-error" class="auth-error"></div></form>
@@ -813,7 +1143,7 @@ BY CASH =&gt; Cash|Cash-in-Hand</textarea></div>
 <div class="gst-import-layout" id="gst-import-layout">
   <div class="gst-import-section"><div class="gst2b-controls" hidden="" id="gst2b-controls">
 <div><label for="gst2b-section">GST return section</label><select aria-label="Choose GSTR-2B worksheet" id="gst2b-section"><option value="B2B">B2B</option><option value="B2B-CDNR">B2B-CDNR</option></select></div> <div><label for="gst2b-tally-voucher-mode">Tally Voucher Mode</label><select id="gst2b-tally-voucher-mode" aria-label="Choose Tally Voucher Mode for imported GST transactions"><option value="accounting-invoice">Accounting Invoice</option><option value="as-voucher" selected>As Voucher</option></select><small>Choose before uploading. This applies to every transaction in the GST import. Accounting Invoice shows item details; As Voucher hides them.</small></div>
-<div><label for="gst2b-global-voucher-type">Tally Voucher Type (applies to all transactions)</label><select id="gst2b-global-voucher-type" aria-label="Choose Tally voucher type for all transactions"><option>Purchase</option><option>Journal</option><option>Sales</option><option>Payment</option><option>Receipt</option><option>Credit Note</option><option>Debit Note</option></select></div>
+<div><label for="gst2b-global-voucher-type">Tally Voucher Type (applies to all transactions)</label><select id="gst2b-global-voucher-type" aria-label="Choose Tally voucher type for all transactions"><option>Purchase</option><option>Journal</option><option>Sales</option><option>Payment</option><option>Receipt</option><option>Expenses</option><option>Credit Note</option><option>Debit Note</option></select></div>
 <div><label for="gst2b-treatment">Initial category suggestion (editable per transaction)</label><select id="gst2b-treatment" aria-label="Choose the initial category suggestion"><option value="purchase">Purchase</option><option value="expenses">Expenses</option></select></div>
 <div class="gst2b-hint">Select the GST return section and Tally Voucher Mode before uploading. The selected mode applies to all transactions in this GST import.</div>
 </div></div>
@@ -824,6 +1154,7 @@ BY CASH =&gt; Cash|Cash-in-Hand</textarea></div>
 <span class="small">PDF · XLSX · XLS · CSV</span>
 <span class="drop-file-list" id="doc-drop-files">No files selected</span>
 </div>
+<button class="sec review-import-upload-button" id="doc-import-review-csv" type="button" title="Resume a previously exported Review CSV">Import Previous Review CSV</button><input id="doc-review-csv-file" type="file" accept=".csv,text/csv" hidden>
 <button aria-label="Download Excel template" class="sec template-icon-button" id="download-active-template" title="Download Excel template for selected module" type="button">
 <span aria-hidden="true">⇩</span><span class="template-button-label">Template</span>
 </button>
@@ -892,15 +1223,15 @@ BY CASH =&gt; Cash|Cash-in-Hand</textarea></div>
   </div>
 </section>
 <div class="bulk-ledger-panel">
-  <div class="bulk-panel-heading"><div><strong>Bulk ledger update</strong><span>Filter vendors, select matching invoices, and apply ledger names in one step.</span></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="bulk-selected-pill" id="doc-selected-count">0 selected</span><button type="button" class="sec" id="gst-delete-selected" style="color:var(--bad);border-color:var(--bad);display:none">Delete selected</button></div></div>
+  <div class="bulk-panel-heading"><div><strong>Bulk Ledger Update</strong><span>Filter party ledger names, select matching invoices, and apply accounting ledger names in one step.</span></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="bulk-selected-pill" id="doc-selected-count">0 selected</span><button type="button" class="sec" id="gst-delete-selected" style="color:var(--bad);border-color:var(--bad);display:none">Delete selected</button></div></div>
   <div class="bulk-panel-grid bulk-v429-grid">
-    <section class="bulk-step bulk-step-filter"><div class="bulk-step-title"><span>1</span><div><b>Party / vendor filter</b><small>Select one or more parties</small></div></div>
+    <section class="bulk-step bulk-step-filter"><div class="bulk-step-title"><span>1</span><div><b>Party Ledger Name Filter</b><small>Select one or more party ledger names</small></div></div>
       <div class="party-dropdown" id="doc-party-dropdown">
-        <button type="button" class="party-dropdown-trigger" id="doc-party-dropdown-trigger" aria-expanded="false" aria-controls="doc-party-dropdown-menu"><span id="doc-party-dropdown-label">Choose party / vendor</span><span class="party-dropdown-chevron">▾</span></button>
+        <button type="button" class="party-dropdown-trigger" id="doc-party-dropdown-trigger" aria-expanded="false" aria-controls="doc-party-dropdown-menu"><span id="doc-party-dropdown-label">Choose party ledger name</span><span class="party-dropdown-chevron">▾</span></button>
         <div class="party-dropdown-menu" id="doc-party-dropdown-menu" hidden>
-          <input type="text" id="doc-party-filter-search" placeholder="Search party / vendor..." aria-label="Search party or vendor">
+          <input type="text" id="doc-party-filter-search" placeholder="Search party ledger name..." aria-label="Search party ledger name">
           <div class="party-dropdown-actions"><button type="button" class="sec" id="doc-party-select-visible">Select visible</button><button type="button" class="sec" id="doc-party-filter-clear">Clear</button></div>
-          <div class="party-dropdown-options" id="doc-party-filter-options" role="group" aria-label="Party and vendor choices"></div>
+          <div class="party-dropdown-options" id="doc-party-filter-options" role="group" aria-label="Party ledger name choices"></div>
         </div>
       </div>
       <div class="bulk-controls"><label class="bulk-select-all"><input type="checkbox" id="doc-select-all"> <span>Select all invoices</span></label><button type="button" class="sec gst-only" id="doc-select-pending">Select only pending</button></div>
@@ -908,17 +1239,19 @@ BY CASH =&gt; Cash|Cash-in-Hand</textarea></div>
     <section class="bulk-step bulk-step-value"><div class="bulk-step-title"><span>2</span><div><b>Bulk ledger update</b><small>Apply one ledger to the selected invoices</small></div></div>
       <div class="bulk-controls bulk-update-controls">
         <select id="doc-bulk-field" aria-label="Choose ledger column to update">
-          <option value="ledger">Sales / Purchase Ledger</option>
+          <option value="ledger">Accounting Ledger Name</option>
           <option value="cgstLedger">CGST Ledger</option>
           <option value="sgstLedger">SGST Ledger</option>
           <option value="igstLedger">IGST Ledger</option>
           <option value="accountingCategory">Accounting Category</option>
+          <option value="gstVoucherType" class="gst-only">Voucher Type</option>
         </select>
         <input type="text" id="doc-bulk-ledger" placeholder="Enter exact Tally ledger name">
-        <select id="doc-bulk-category" aria-label="Choose accounting category" hidden><option>Purchase</option><option>Direct Expense</option><option>Indirect Expense</option><option>Fixed Asset</option><option>Other</option></select>
+        <select id="doc-bulk-category" aria-label="Choose Tally account group" hidden><option>Purchase Accounts</option><option>Sales Accounts</option><option>Direct Expenses</option><option>Indirect Expenses</option><option>Direct Incomes</option><option>Indirect Incomes</option><option>Fixed Assets</option><option>Current Assets</option><option>Current Liabilities</option><option>Capital Account</option><option>Duties &amp; Taxes</option><option>Suspense A/c</option></select>
+        <select id="doc-bulk-voucher-type" class="gst-only" aria-label="Choose Tally voucher type" hidden><option>Purchase</option><option>Sales</option><option>Journal</option><option>Receipt</option><option>Expenses</option><option>Payment</option><option>Credit Note</option><option>Debit Note</option></select>
         <button type="button" id="doc-bulk-apply">Update</button>
       </div>
-      <div class="bulk-controls gst-only" style="margin-top:10px;gap:7px;flex-wrap:wrap"><label for="doc-bulk-classification" class="small">Classification approval</label><select id="doc-bulk-classification" aria-label="Choose classification approval"><option value="Pending">Pending review</option><option value="Approved">Approved</option></select><button type="button" class="sec" id="doc-bulk-approval-apply">Apply Approval</button></div>
+      <div class="bulk-controls gst-only" style="margin-top:10px;gap:7px;flex-wrap:wrap"><label for="doc-bulk-classification" class="small">Approval Status</label><select id="doc-bulk-classification" aria-label="Choose classification approval"><option value="Pending">Pending Review</option><option value="Reapproval Required">Reapproval Required</option><option value="Approved">Approved</option></select><button type="button" class="sec" id="doc-bulk-approval-apply">Apply Approval</button></div>
       <p class="bulk-panel-note">Apply ledger names and accounting category to the selected transactions. Classification approval is managed here.</p>
     </section>
   </div>
@@ -929,7 +1262,7 @@ BY CASH =&gt; Cash|Cash-in-Hand</textarea></div>
   <button type="button" class="review-bin-tab" data-review-tab="deleted">Recently Deleted <span id="doc-deleted-count">0</span></button>
 </div>
 <div id="doc-active-view">
-<div class="scroll invoice-review-scroll"><table class="invoice-review-table"><thead><tr class="review-toolbar-row"><th class="review-head-toolbar-cell" colspan="25"><div class="review-head-toolbar"><span class="small" id="doc-dirty-count" aria-live="polite">No unsaved changes</span></div></th></tr><tr><th><input type="checkbox" id="doc-select-all-head" aria-label="Select all invoices"></th><th>#</th><th><div class="review-column-head"><span>Date</span><button type="button" class="review-column-update" data-column-update="date" disabled>Update</button></div></th><th><div class="review-column-head"><span>Supplier Invoice No.</span><button type="button" class="review-column-update" data-column-update="invoice" disabled>Update</button></div></th><th><div class="review-column-head"><span>Party / Vendor</span><button type="button" class="review-column-update" data-column-update="party" disabled>Update</button></div></th><th><div class="review-column-head"><span>Purchase / Sales Ledger</span><button type="button" class="review-column-update" data-column-update="ledger" disabled>Update</button></div></th><th class="gst-only"><div class="review-column-head"><span>Accounting Category</span><button type="button" class="review-column-update" data-column-update="accountingCategory" disabled>Update</button></div></th><th class="voucher-item-detail-column"><div class="review-column-head"><span>Item / Description</span><button type="button" class="review-column-update" data-column-update="item" disabled>Update</button></div></th><th class="voucher-item-detail-column"><div class="review-column-head"><span>HSN</span><button type="button" class="review-column-update" data-column-update="hsn" disabled>Update</button></div></th><th class="voucher-item-detail-column"><div class="review-column-head"><span>Qty</span><button type="button" class="review-column-update" data-column-update="qty" disabled>Update</button></div></th><th class="voucher-item-detail-column"><div class="review-column-head"><span>Rate</span><button type="button" class="review-column-update" data-column-update="rate" disabled>Update</button></div></th><th><div class="review-column-head"><span>Taxable</span><button type="button" class="review-column-update" data-column-update="taxable" disabled>Update</button></div></th><th><div class="review-column-head"><span>GST %</span><button type="button" class="review-column-update" data-column-update="gstRate" disabled>Update</button></div></th><th><div class="review-column-head"><span>CGST Ledger</span><button type="button" class="review-column-update" data-column-update="cgstLedger" disabled>Update</button></div></th><th><div class="review-column-head"><span>CGST</span><button type="button" class="review-column-update" data-column-update="cgst" disabled>Update</button></div></th><th><div class="review-column-head"><span>SGST Ledger</span><button type="button" class="review-column-update" data-column-update="sgstLedger" disabled>Update</button></div></th><th><div class="review-column-head"><span>SGST</span><button type="button" class="review-column-update" data-column-update="sgst" disabled>Update</button></div></th><th><div class="review-column-head"><span>IGST Ledger</span><button type="button" class="review-column-update" data-column-update="igstLedger" disabled>Update</button></div></th><th><div class="review-column-head"><span>IGST</span><button type="button" class="review-column-update" data-column-update="igst" disabled>Update</button></div></th><th><div class="review-column-head"><span>Source Total</span><button type="button" class="review-column-update" data-column-update="total" disabled>Update</button></div></th><th>Calculated Total</th><th>Difference</th><th class="gst-only"><div class="review-column-head"><span>Classification Approval</span><button type="button" class="review-column-update" data-column-update="classificationStatus" disabled>Update</button></div></th><th>Status</th><th>Actions</th></tr></thead><tbody id="doc-rows"></tbody></table></div>
+<div class="scroll invoice-review-scroll"><table class="invoice-review-table"><thead><tr class="review-toolbar-row"><th class="review-head-toolbar-cell" colspan="26"><div class="review-head-toolbar"><span class="small" id="doc-dirty-count" aria-live="polite">No unsaved changes</span></div></th></tr><tr><th><input type="checkbox" id="doc-select-all-head" aria-label="Select all invoices"></th><th>#</th><th><div class="review-column-head"><span>Date</span><button type="button" class="review-column-update" data-column-update="date" disabled>Update</button></div></th><th><div class="review-column-head"><span>Supplier Invoice No.</span><button type="button" class="review-column-update" data-column-update="invoice" disabled>Update</button></div></th><th><div class="review-column-head"><span>Party Ledger Name</span><button type="button" class="review-column-update" data-column-update="party" disabled>Update</button></div></th><th><div class="review-column-head"><span>Accounting Ledger Name</span><button type="button" class="review-column-update" data-column-update="ledger" disabled>Update</button></div></th><th class="gst-only"><div class="review-column-head"><span>Accounting Category</span><button type="button" class="review-column-update" data-column-update="accountingCategory" disabled>Update</button></div></th><th class="voucher-item-detail-column"><div class="review-column-head"><span>Item / Description</span><button type="button" class="review-column-update" data-column-update="item" disabled>Update</button></div></th><th class="voucher-item-detail-column"><div class="review-column-head"><span>HSN</span><button type="button" class="review-column-update" data-column-update="hsn" disabled>Update</button></div></th><th class="voucher-item-detail-column"><div class="review-column-head"><span>Qty</span><button type="button" class="review-column-update" data-column-update="qty" disabled>Update</button></div></th><th class="voucher-item-detail-column"><div class="review-column-head"><span>Rate</span><button type="button" class="review-column-update" data-column-update="rate" disabled>Update</button></div></th><th><div class="review-column-head"><span>Taxable</span><button type="button" class="review-column-update" data-column-update="taxable" disabled>Update</button></div></th><th><div class="review-column-head"><span>GST %</span><button type="button" class="review-column-update" data-column-update="gstRate" disabled>Update</button></div></th><th><div class="review-column-head"><span>CGST Ledger</span><button type="button" class="review-column-update" data-column-update="cgstLedger" disabled>Update</button></div></th><th><div class="review-column-head"><span>CGST</span><button type="button" class="review-column-update" data-column-update="cgst" disabled>Update</button></div></th><th><div class="review-column-head"><span>SGST Ledger</span><button type="button" class="review-column-update" data-column-update="sgstLedger" disabled>Update</button></div></th><th><div class="review-column-head"><span>SGST</span><button type="button" class="review-column-update" data-column-update="sgst" disabled>Update</button></div></th><th><div class="review-column-head"><span>IGST Ledger</span><button type="button" class="review-column-update" data-column-update="igstLedger" disabled>Update</button></div></th><th><div class="review-column-head"><span>IGST</span><button type="button" class="review-column-update" data-column-update="igst" disabled>Update</button></div></th><th><div class="review-column-head"><span>Source Amount</span><button type="button" class="review-column-update" data-column-update="total" disabled>Update</button></div></th><th>Calculated Total</th><th>Difference</th><th class="gst-only">Voucher Type</th><th class="gst-only"><div class="review-column-head"><span>Approval Status</span><button type="button" class="review-column-update" data-column-update="classificationStatus" disabled>Update</button></div></th><th>Validation Status</th><th>Actions</th></tr></thead><tbody id="doc-rows"></tbody></table></div>
 </div>
 <div id="doc-deleted-view" class="recently-deleted-panel" hidden>
   <div class="recently-deleted-heading"><strong>Recently Deleted Transactions</strong><span class="small">Restore a transaction to its original position in this batch.</span></div>
@@ -1674,7 +2007,7 @@ function buildCsv(txns) {
   }
   $('gst2b-treatment').addEventListener('change',()=>{
     if(!state.rows.length)return;
-    const target=$('gst2b-treatment').value==='expenses'?'Indirect Expense':'Purchase';
+    const target=$('gst2b-treatment').value==='expenses'?'Indirect Expenses':'Purchase Accounts';
     state.rows.forEach(r=>{if(!r.accountingCategory||r.accountingCategory==='Unclassified'){r.suggestedCategory=target;}});
     renderReview();
   });
@@ -1875,12 +2208,19 @@ function buildCsv(txns) {
   function colIndex(ref){let m=String(ref).match(/[A-Z]+/i);if(!m)return 0;let n=0;for(const c of m[0].toUpperCase())n=n*26+c.charCodeAt(0)-64;return n-1;}
   async function readXlsx(file){const z=await unzipXlsx(await file.arrayBuffer());const wb=xmlDoc(z['xl/workbook.xml']);const rel=xmlDoc(z['xl/_rels/workbook.xml.rels']||'<Relationships/>');const relMap={};[...rel.getElementsByTagName('Relationship')].forEach(x=>relMap[x.getAttribute('Id')]=x.getAttribute('Target'));const sh=wb.getElementsByTagName('sheet')[0];if(!sh)throw Error('No worksheet found in '+file.name);let target=relMap[sh.getAttribute('r:id')];target=target.replace(/^\/+/, '');if(!target.startsWith('xl/'))target='xl/'+target.replace(/^\.\//,'');target=target.replace('xl/worksheets/../','xl/');const sd=xmlDoc(z[target]);const ss=z['xl/sharedStrings.xml']?xmlDoc(z['xl/sharedStrings.xml']):null;const strings=ss?[...ss.getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join('')):[];const rows=[...sd.getElementsByTagName('row')].map(r=>{let a=[];[...r.getElementsByTagName('c')].forEach(c=>{let i=colIndex(c.getAttribute('r'));let v=c.getElementsByTagName('v')[0]?.textContent??'';if(c.getAttribute('t')==='s')v=strings[Number(v)]??v;else if(c.getAttribute('t')==='inlineStr')v=[...c.getElementsByTagName('t')].map(t=>t.textContent).join('');a[i]=v;});return a;});return rows;}
 
-  const gstAccountingCategories=['Purchase','Direct Expense','Indirect Expense','Fixed Asset','Other'];
+  const gstAccountingCategories=['Purchase Accounts','Sales Accounts','Direct Expenses','Indirect Expenses','Direct Incomes','Indirect Incomes','Fixed Assets','Current Assets','Current Liabilities','Capital Account','Duties & Taxes','Suspense A/c'];
   function suggestedAccountingCategory(r){
     // The top-level treatment is only a starting suggestion; it is never approval.
-    return $('gst2b-treatment')?.value==='expenses'?'Indirect Expense':'Purchase';
+    return $('gst2b-treatment')?.value==='expenses'?'Indirect Expenses':'Purchase Accounts';
   }
-  function categoryVoucherType(category){return category==='Purchase'?'Purchase':(['Direct Expense','Indirect Expense','Fixed Asset'].includes(category)?'Journal':'');}
+  function categoryVoucherType(category){
+    const map={'Purchase Accounts':'Purchase','Sales Accounts':'Sales','Direct Expenses':'Journal','Indirect Expenses':'Journal','Direct Incomes':'Journal','Indirect Incomes':'Journal','Fixed Assets':'Purchase','Current Assets':'Journal','Current Liabilities':'Journal','Capital Account':'Receipt','Duties & Taxes':'Journal','Suspense A/c':'Journal'};
+    return map[category]||'';
+  }
+  function categoryTallyGroup(category){
+    const map={'Purchase Accounts':'Purchase Accounts','Sales Accounts':'Sales Accounts','Direct Expenses':'Direct Expenses','Indirect Expenses':'Indirect Expenses','Direct Incomes':'Direct Incomes','Indirect Incomes':'Indirect Incomes','Fixed Assets':'Fixed Assets','Current Assets':'Current Assets','Current Liabilities':'Current Liabilities','Capital Account':'Capital Account','Duties & Taxes':'Duties & Taxes','Suspense A/c':'Suspense A/c'};
+    return map[category]||'';
+  }
   function gstClassificationReady(r){return !!(r.accountingCategory&&r.accountingCategory!=='Unclassified'&&r.classificationStatus==='Approved'&&String(r.ledger||'').trim()&&categoryVoucherType(r.accountingCategory));}
   function parseGST2BRows(matrix,section,source){
     // GST portal export has two header rows; the transaction records begin after row 6.
@@ -1897,7 +2237,7 @@ function buildCsv(txns) {
       const party=String(a[1]||'').trim();
       if(!party&&!invoice&&!total&&!taxable)continue;
       out.push({
-        source,sourceSection:section,gstVoucherType:($('gst2b-global-voucher-type')?.value||($('gst2b-treatment')?.value==='expenses'?'Journal':'Purchase')),accountingCategory:'Unclassified',suggestedCategory:($('gst2b-treatment')?.value==='expenses'?'Indirect Expense':'Purchase'),classificationStatus:'Pending',
+        source,sourceSection:section,gstVoucherType:($('gst2b-global-voucher-type')?.value||($('gst2b-treatment')?.value==='expenses'?'Journal':'Purchase')),accountingCategory:'Unclassified',suggestedCategory:($('gst2b-treatment')?.value==='expenses'?'Indirect Expenses':'Purchase Accounts'),classificationStatus:'Pending',
         gstin:String(a[0]||'').trim(),party,originalParty:party,
         invoice:String(invoice||'').trim(),date:dateText(date),
         invoiceValue:total,total:total,taxable,igst,cgst,sgst,
@@ -1933,7 +2273,7 @@ function buildCsv(txns) {
     });
     return parseGST2BRows(matrix,sheetName,file.name);
   }
-  async function readFiles(){const files=[...$('doc-files').files];if(!files.length){status('Select at least one PDF, Excel or CSV file.',true);return;}if(state.module!=='gst2b')state.rows=[];const importStartIndex=state.rows.length;state.files=[...(state.files||[]),...files];status('Reading '+files.length+' file(s)…');try{for(const f of files){const ext=f.name.split('.').pop().toLowerCase();if(state.module==='gst2b'){if(ext!=='xlsx')throw Error('GST 2B/2A import requires the original XLSX workbook.');state.rows.push(...await readGST2BFile(f));}else if(ext==='csv'){state.rows.push(...rowsToObjects(parseCSV(await f.text()),f.name));}else if(ext==='xlsx'){state.rows.push(...rowsToObjects(await readXlsx(f),f.name));}else if(ext==='xls'){throw Error('Legacy .xls is not supported in this offline build yet. Save it as .xlsx or .csv and import again.');}else if(ext==='pdf'){state.rows.push(...await readPDF(f));}else throw Error('Unsupported file: '+f.name);}if(!state.rows.length)throw Error('No transactions found in the selected worksheet. Check whether that section contains records.');state.rows.slice(importStartIndex).forEach(r=>{if(state.module==='gst2b')r.tallyVoucherMode=$('gst2b-tally-voucher-mode')?.value||'as-voucher';r._originalImported=JSON.parse(JSON.stringify(r));r._dirty=false;});renderReview();status('Read '+state.rows.length+' record(s) in this module. Review all names and values before XML export.');}catch(e){status(e.message,true);}}
+  async function readFiles(){const files=[...$('doc-files').files];if(!files.length){status('Select at least one PDF, Excel or CSV file.',true);return;}if(state.module!=='gst2b')state.rows=[];const importStartIndex=state.rows.length;state.files=[...(state.files||[]),...files];status('Reading '+files.length+' file(s)…');try{for(const f of files){const ext=f.name.split('.').pop().toLowerCase();if(state.module==='gst2b'){if(ext!=='xlsx')throw Error('GST 2B/2A import requires the original XLSX workbook.');state.rows.push(...await readGST2BFile(f));}else if(ext==='csv'){state.rows.push(...rowsToObjects(parseCSV(await f.text()),f.name));}else if(ext==='xlsx'){state.rows.push(...rowsToObjects(await readXlsx(f),f.name));}else if(ext==='xls'){throw Error('Legacy .xls is not supported in this offline build yet. Save it as .xlsx or .csv and import again.');}else if(ext==='pdf'){state.rows.push(...await readPDF(f));}else throw Error('Unsupported file: '+f.name);}if(!state.rows.length)throw Error('No transactions found in the selected worksheet. Check whether that section contains records.');state.rows.slice(importStartIndex).forEach(r=>{if(state.module==='gst2b')r.tallyVoucherMode=$('gst2b-tally-voucher-mode')?.value||'as-voucher';r.createNewLedger='No';r.tallyParentGroup=r.tallyParentGroup||categoryTallyGroup(r.accountingCategory);r._originalImported=JSON.parse(JSON.stringify(r));r._dirty=false;});renderReview();status('Read '+state.rows.length+' record(s) in this module. Review all names and values before XML export.');}catch(e){status(e.message,true);}}
   const aliases={gstin:['gstn','gstin','gstnumber','gstregistrationnumber'],party:['tradename','party','partyname','supplier','suppliername','vendor','vendorname','customer','customername'],voucherType:['vouchertype','vochertype','vochertype','transactiontype'],ledger:['ledgername','ledger','tallyledger','purchaseledger','salesledger','expenseledger'],invoice:['invoice','invoiceno','invoicenumber','supplierinvoiceno','supplierinvoicenumber','supplierinvoice','billno','billnumber','documentno','voucherno','refno','invoicereference','billreference'],type:['type','invoicetype'],date:['date','invoicedate','billdate','voucherdate','docdate'],invoiceValue:['invoicevalue'],pos:['pos','placeofsupply'],taxable:['taxablevalue','taxable','assessablevalue','amountbeforetax','subtotal'],igst:['igst','igstamount'],cgst:['cgst','cgstamount'],sgst:['sgst','sgstamount'],total:['invoiceval','total','grandtotal','invoicetotal','billamount','netamount','amount'],roundOff:['roundoff'],round:['round'],gstRate:['%','gstrate','gst','taxrate','gstpercent','taxpercent'],item:['item','itemname','description','particulars','product','productname','expense','expensedescription'],hsn:['hsn','hsncode','sac','saccode'],qty:['qty','quantity'],rate:['rate','price','unitprice']};
   function rowsToObjects(matrix,source){if(!matrix.length)return[];let headerRow=matrix.findIndex(r=>r.some(v=>Object.values(aliases).flat().includes(norm(v))));if(headerRow<0)headerRow=0;const heads=matrix[headerRow].map((v,i)=>String(v||'Column '+(i+1)).trim());const result=[];for(let ri=headerRow+1;ri<matrix.length;ri++){const arr=matrix[ri];if(!arr||!arr.some(v=>String(v??'').trim()))continue;let raw={};heads.forEach((h,i)=>raw[h]=arr[i]??'');let o={source,raw};for(const [field,names] of Object.entries(aliases)){let idx=heads.findIndex(h=>names.includes(norm(h)));o[field]=idx>=0?arr[idx]:'';}o.qty=o.qty===''?1:number(o.qty);for(const f of ['rate','taxable','gstRate','cgst','sgst','igst','total','invoiceValue','roundOff','round'])o[f]=number(o[f]);if(!o.taxable&&o.total)o.taxable=Math.max(0,o.total-o.cgst-o.sgst-o.igst);if(!o.total)o.total=o.invoiceValue||o.taxable+o.cgst+o.sgst+o.igst;if(!o.date)o.date='';if(!o.invoice)o.invoice='';if(!o.party)o.party='';if(!o.item)o.item='';if(!o.ledger)o.ledger='';o.originalParty=o.party;o.mapping=$('doc-naming').value;result.push(o);}return result;}
   async function readPDF(file){const data=new Uint8Array(await file.arrayBuffer());let doc=await pdfjsLib.getDocument({data,disableWorker:true}).promise;let text='';for(let i=1;i<=doc.numPages;i++){const page=await doc.getPage(i),c=await page.getTextContent();text+=c.items.map(x=>x.str).join(' ')+'\n';}if(!text.trim())throw Error(file.name+': no selectable text found. Scanned PDF OCR is not included in this build.');const get=(re)=>{let m=text.match(re);return m?m[1].trim():'';};const invoice=get(/(?:Invoice\s*(?:No|Number)|Bill\s*No)\s*[:#.-]?\s*([A-Z0-9\/-]+)/i);const date=get(/(?:Invoice\s*Date|Bill\s*Date|Date)\s*[:#.-]?\s*(\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4})/i);const gstin=get(/\b([0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z])\b/i);const total=number(get(/(?:Grand\s*Total|Invoice\s*Total|Net\s*Amount|Total\s*Amount)\s*[:₹ ]*([\d,]+\.\d{2})/i));const taxable=number(get(/(?:Taxable\s*Value|Sub\s*Total)\s*[:₹ ]*([\d,]+\.\d{2})/i));const cgst=number(get(/CGST\s*[:₹ ]*([\d,]+\.\d{2})/i));const sgst=number(get(/SGST\s*[:₹ ]*([\d,]+\.\d{2})/i));const igst=number(get(/IGST\s*[:₹ ]*([\d,]+\.\d{2})/i));const party=get(/(?:Supplier|Seller|Billed\s*By|Customer)\s*[:\n]+([^\n]{3,80})/i);return[{source:file.name,raw:{ExtractedText:text},date:dateText(date),invoice,party,item:'',hsn:'',qty:1,rate:0,taxable:taxable||Math.max(0,total-cgst-sgst-igst),gstRate:0,cgst,sgst,igst,total,ledger:'',gstin,originalParty:party,mapping:$('doc-naming').value,pdfText:text}];}
@@ -1944,23 +2284,40 @@ function buildCsv(txns) {
   }
   function suggestedMainLedger(r){
     const category=r.accountingCategory;
-    const vt=category&&category!=='Unclassified'?(category==='Purchase'?'Purchase':'Journal'):(r.gstVoucherType||'Purchase');
+    const vt=category&&category!=='Unclassified'?(categoryVoucherType(category)||'Journal'):(r.gstVoucherType||'Purchase');
     const rate=number(r.gstRate)||(number(r.taxable)>0?Math.round(((number(r.cgst)+number(r.sgst)+number(r.igst))/number(r.taxable))*10000)/100:0);
     const rateText=String(Math.round(rate))+'%';
     const interstate=number(r.igst)>0;
-    const base=vt==='Sales'?'Sales':(vt==='Journal'||vt==='Payment'||vt==='Receipt'?'Expenses':'Purchase');
+    const base=category==='Sales Accounts'?'Sales':(vt==='Journal'||vt==='Payment'||vt==='Receipt'?'Expenses':'Purchase');
     const preferred=(interstate?'IGST ':'')+base+' @'+rateText;
     const standard=base+' @'+rateText;
     const opts=[preferred,standard,base+(rate>0?' @'+rateText:'') ,base+' Accounts'];
     return [...new Set(opts)];
   }
+  // Only fields with a real column-level Update control participate in the
+  // unsaved-edits gate. Metadata that is applied immediately (voucher type and
+  // voucher mode) must never create an invisible dirty flag.
+  const reviewCommitFields=new Set([
+    'date','invoice','party','ledger','accountingCategory','item','hsn','qty','rate',
+    'taxable','gstRate','cgstLedger','cgst','sgstLedger','sgst','igstLedger','igst',
+    'total','classificationStatus'
+  ]);
   function markRowDirty(r,...fields){
     if(!r)return;
     r._dirtyFields=r._dirtyFields||{};
-    fields.flat().filter(Boolean).forEach(f=>r._dirtyFields[f]=true);
-    r._dirty=Object.keys(r._dirtyFields).length>0||!!r._dirty;
+    fields.flat().filter(f=>reviewCommitFields.has(f)).forEach(f=>r._dirtyFields[f]=true);
+    // Recompute instead of preserving a stale true flag. This prevents the
+    // XML gate from counting rows whose remaining dirty fields have no Update button.
+    r._dirty=Object.keys(r._dirtyFields).some(f=>reviewCommitFields.has(f));
   }
   function refreshDirtyControls(){
+    // Heal legacy/invisible dirty flags before displaying the count or gating XML.
+    state.rows.forEach(r=>{
+      r._dirtyFields=r._dirtyFields||{};
+      Object.keys(r._dirtyFields).forEach(f=>{if(!reviewCommitFields.has(f))delete r._dirtyFields[f];});
+      r._dirty=Object.keys(r._dirtyFields).length>0;
+      if(!r._dirty){delete r._beforeEdit;delete r._editing;}
+    });
     const dirty=state.rows.filter(r=>r._dirty),label=$('doc-dirty-count');
     if(label)label.textContent=dirty.length?`${dirty.length} transaction${dirty.length===1?'':'s'} with unsaved changes`:'No unsaved changes';
     document.querySelectorAll('#doc-review thead [data-column-update]').forEach(btn=>{
@@ -2016,17 +2373,17 @@ function buildCsv(txns) {
         r._autoLedger=true;
       }
       const ledger=r.ledger;
-      const statusText=(!r.date||!r.total||!party)?'Check required':(state.module==='gst2b'?(r.classificationStatus==='Approved'?'Approved':'Pending review'):(r.gstVoucherType==='expenses'?'Expenses':'Purchase')+' · Review');
-      return `<tr data-row="${i}" data-voucher-mode="${(r.tallyVoucherMode||'as-voucher')==='accounting-invoice'?'accounting-invoice':'as-voucher'}" class="${r._dirty?'row-dirty':''}"><td><input type="checkbox" class="doc-row-select" data-row="${i}" data-row-select="${i}" aria-label="Select invoice ${i+1}"></td><td>${i+1}</td><td><input data-f="date" value="${esc(dateDisplay(r.date))}" placeholder="DD-MMM-YYYY" title="Tally Prime date format: DD-MMM-YYYY"></td><td><input data-f="invoice" value="${esc(r.invoice)}"></td><td><input class="wide" data-f="party" value="${esc(party)}"></td><td><input class="wide" list="main-ledger-options-${i}" data-f="ledger" placeholder="Select or type Tally ledger" value="${esc(ledger)}"><datalist id="main-ledger-options-${i}">${mainOpts.map(v=>`<option value="${esc(v)}"></option>`).join('')}</datalist></td><td class="gst-only"><select data-f="accountingCategory"><option value="Unclassified" ${category==='Unclassified'?'selected':''}>Unclassified</option>${gstAccountingCategories.map(v=>`<option value="${v}" ${category===v?'selected':''}>${v}</option>`).join('')}</select><small class="gst-classification-note">Suggested: ${esc(r.suggestedCategory||'Review manually')}</small></td><td class="voucher-item-detail-column"><input class="wide" data-f="item" value="${esc(item)}"></td><td class="voucher-item-detail-column"><input data-f="hsn" value="${esc(r.hsn)}"></td><td class="voucher-item-detail-column"><input data-f="qty" type="text" inputmode="decimal" value="${r.qty||1}"></td><td class="voucher-item-detail-column"><input data-f="rate" type="text" inputmode="decimal" value="${r.rate||0}"></td><td><input data-f="taxable" type="text" inputmode="decimal" value="${r.taxable||0}"></td><td><input data-f="gstRate" type="text" inputmode="decimal" value="${Math.round(number(r.gstRate)||(number(r.taxable)>0?((number(r.cgst)+number(r.sgst)+number(r.igst))/number(r.taxable)*100):0))}"></td><td><input class="wide" list="cgst-ledger-options-${i}" data-f="cgstLedger" value="${esc(r.cgstLedger||taxOpts.cgst)}"><datalist id="cgst-ledger-options-${i}"><option value="Input CGST"><option value="Output CGST"></datalist></td><td><input data-f="cgst" type="text" inputmode="decimal" value="${r.cgst||0}"></td><td><input class="wide" list="sgst-ledger-options-${i}" data-f="sgstLedger" value="${esc(r.sgstLedger||taxOpts.sgst)}"><datalist id="sgst-ledger-options-${i}"><option value="Input SGST"><option value="Output SGST"></datalist></td><td><input data-f="sgst" type="text" inputmode="decimal" value="${r.sgst||0}"></td><td><input class="wide" list="igst-ledger-options-${i}" data-f="igstLedger" value="${esc(r.igstLedger||taxOpts.igst)}"><datalist id="igst-ledger-options-${i}"><option value="Input IGST"><option value="Output IGST"></datalist></td><td><input data-f="igst" type="text" inputmode="decimal" value="${r.igst||0}"></td><td><input data-f="total" type="text" inputmode="decimal" value="${r.total||0}"></td><td class="num">${(number(r.taxable)+number(r.cgst)+number(r.sgst)+number(r.igst)).toFixed(2)}</td><td class="num ${Math.abs(number(r.total)-(number(r.taxable)+number(r.cgst)+number(r.sgst)+number(r.igst)))>=(state.module==='gst2b'?1.00:0.01)?'bad':'ok'}">${(number(r.total)-(number(r.taxable)+number(r.cgst)+number(r.sgst)+number(r.igst))).toFixed(2)}</td><td class="gst-only"><select data-f="classificationStatus"><option value="Pending" ${(r.classificationStatus||'Pending')==='Pending'?'selected':''}>Pending review</option><option value="Approved" ${r.classificationStatus==='Approved'?'selected':''}>Approved</option></select></td><td>${statusText}</td><td><div class="row-actions"><button type="button" class="sec" data-row-action="delete" data-row="${i}" style="color:var(--bad);border-color:var(--bad)">Delete</button></div></td></tr>`;
+      const statusIssues=[];if(!r.date)statusIssues.push('Date');if(!r.invoice)statusIssues.push('Invoice No.');if(!party)statusIssues.push('Party');if(!number(r.total))statusIssues.push('Amount');if(state.module==='gst2b'&&(!r.accountingCategory||r.accountingCategory==='Unclassified'))statusIssues.push('Category');if(state.module==='gst2b'&&!String(r.ledger||'').trim())statusIssues.push('Ledger');const statusText=state.module==='gst2b'?(statusIssues.length?'Check: '+statusIssues.join(', '):'Ready'):((!r.date||!r.total||!party)?'Check required':(r.gstVoucherType==='expenses'?'Expenses':'Purchase')+' · Review');
+      return `<tr data-row="${i}" data-voucher-mode="${(r.tallyVoucherMode||'as-voucher')==='accounting-invoice'?'accounting-invoice':'as-voucher'}" class="${r._dirty?'row-dirty':''}"><td><input type="checkbox" class="doc-row-select" data-row="${i}" data-row-select="${i}" aria-label="Select invoice ${i+1}"></td><td>${i+1}</td><td><input data-f="date" value="${esc(dateDisplay(r.date))}" placeholder="DD-MMM-YYYY" title="Tally Prime date format: DD-MMM-YYYY"></td><td><input data-f="invoice" value="${esc(r.invoice)}"></td><td><input class="wide" data-f="party" value="${esc(party)}"></td><td><input class="wide" list="main-ledger-options-${i}" data-f="ledger" placeholder="Select or type Tally ledger" value="${esc(ledger)}"><datalist id="main-ledger-options-${i}">${mainOpts.map(v=>`<option value="${esc(v)}"></option>`).join('')}</datalist></td><td class="gst-only"><select data-f="accountingCategory"><option value="Unclassified" ${category==='Unclassified'?'selected':''}>Unclassified</option>${gstAccountingCategories.map(v=>`<option value="${v}" ${category===v?'selected':''}>${v}</option>`).join('')}</select><small class="gst-classification-note">Suggested: ${esc(r.suggestedCategory||'Review manually')}</small></td><td class="voucher-item-detail-column"><input class="wide" data-f="item" value="${esc(item)}"></td><td class="voucher-item-detail-column"><input data-f="hsn" value="${esc(r.hsn)}"></td><td class="voucher-item-detail-column"><input data-f="qty" type="text" inputmode="decimal" value="${r.qty||1}"></td><td class="voucher-item-detail-column"><input data-f="rate" type="text" inputmode="decimal" value="${r.rate||0}"></td><td><input data-f="taxable" type="text" inputmode="decimal" value="${r.taxable||0}"></td><td><input data-f="gstRate" type="text" inputmode="decimal" value="${Math.round(number(r.gstRate)||(number(r.taxable)>0?((number(r.cgst)+number(r.sgst)+number(r.igst))/number(r.taxable)*100):0))}"></td><td><input class="wide" list="cgst-ledger-options-${i}" data-f="cgstLedger" value="${esc(r.cgstLedger||taxOpts.cgst)}"><datalist id="cgst-ledger-options-${i}"><option value="Input CGST"><option value="Output CGST"></datalist></td><td><input data-f="cgst" type="text" inputmode="decimal" value="${r.cgst||0}"></td><td><input class="wide" list="sgst-ledger-options-${i}" data-f="sgstLedger" value="${esc(r.sgstLedger||taxOpts.sgst)}"><datalist id="sgst-ledger-options-${i}"><option value="Input SGST"><option value="Output SGST"></datalist></td><td><input data-f="sgst" type="text" inputmode="decimal" value="${r.sgst||0}"></td><td><input class="wide" list="igst-ledger-options-${i}" data-f="igstLedger" value="${esc(r.igstLedger||taxOpts.igst)}"><datalist id="igst-ledger-options-${i}"><option value="Input IGST"><option value="Output IGST"></datalist></td><td><input data-f="igst" type="text" inputmode="decimal" value="${r.igst||0}"></td><td><input data-f="total" type="text" inputmode="decimal" value="${r.total||0}"></td><td class="num">${(number(r.taxable)+number(r.cgst)+number(r.sgst)+number(r.igst)).toFixed(2)}</td><td class="num ${Math.abs(number(r.total)-(number(r.taxable)+number(r.cgst)+number(r.sgst)+number(r.igst)))>=(state.module==='gst2b'?1.00:0.01)?'bad':'ok'}">${(number(r.total)-(number(r.taxable)+number(r.cgst)+number(r.sgst)+number(r.igst))).toFixed(2)}</td><td class="gst-only"><select data-f="gstVoucherType" aria-label="Tally voucher type for row ${i+1}"><option ${vt==='Purchase'?'selected':''}>Purchase</option><option ${vt==='Sales'?'selected':''}>Sales</option><option ${vt==='Journal'?'selected':''}>Journal</option><option ${vt==='Receipt'?'selected':''}>Receipt</option><option ${vt==='Expenses'?'selected':''}>Expenses</option><option ${vt==='Payment'?'selected':''}>Payment</option><option ${vt==='Credit Note'?'selected':''}>Credit Note</option><option ${vt==='Debit Note'?'selected':''}>Debit Note</option></select></td><td class="gst-only"><select data-f="classificationStatus"><option value="Pending" ${(r.classificationStatus||'Pending')==='Pending'?'selected':''}>Pending review</option><option value="Reapproval Required" ${r.classificationStatus==='Reapproval Required'?'selected':''}>Reapproval Required</option><option value="Approved" ${r.classificationStatus==='Approved'?'selected':''}>Approved</option></select></td><td>${statusText}</td><td><div class="row-actions"><button type="button" class="sec" data-row-action="delete" data-row="${i}" style="color:var(--bad);border-color:var(--bad)">Delete</button></div></td></tr>`;
     }).join('');
     const reviewTable=$('doc-rows').closest('table');
     if(reviewTable)reviewTable.classList.toggle('hide-voucher-item-details',!state.rows.some(r=>(r.tallyVoucherMode||'as-voucher')==='accounting-invoice'));
     const classSummary=$('gst-classification-summary');
     if(classSummary){
       if(state.module==='gst2b'){
-        const counts=Object.fromEntries(['Purchase','Direct Expense','Indirect Expense','Fixed Asset','Other','Unclassified'].map(k=>[k,state.rows.filter(r=>(r.accountingCategory||'Unclassified')===k).length]));
+        const counts=Object.fromEntries([...gstAccountingCategories,'Unclassified'].map(k=>[k,state.rows.filter(r=>(r.accountingCategory||'Unclassified')===k).length]));
         const pending=state.rows.filter(r=>!gstClassificationReady(r)).length,approved=state.rows.length-pending;
-        classSummary.hidden=false;classSummary.innerHTML=`<b>GST 2B accounting classification:</b> ${state.rows.length} imported · ${counts.Purchase} Purchase · ${counts['Direct Expense']} Direct Expense · ${counts['Indirect Expense']} Indirect Expense · ${counts['Fixed Asset']} Fixed Asset · ${counts.Other} Other · ${counts.Unclassified} Unclassified · ${approved} approved · ${pending} pending / incomplete. <br>Every GST 2B row needs an accountant-selected category, exact Tally ledger and Approved status before it can be exported. Suggestions are not remembered between uploads.`;
+        classSummary.hidden=false;classSummary.innerHTML=`<b>GST 2B accounting classification:</b> ${state.rows.length} imported · ${gstAccountingCategories.map(k=>`${counts[k]} ${k}`).join(' · ')} · ${counts.Unclassified} Unclassified · ${approved} approved · ${pending} pending / incomplete. <br>Every GST 2B row needs an accountant-selected Tally account group, exact Tally ledger and Approved status before it can be exported. Suggestions are not remembered between uploads.`;
       }else classSummary.hidden=true;
     }
     const totalDiff=r=>number(r.total)-(number(r.taxable)+number(r.cgst)+number(r.sgst)+number(r.igst));
@@ -2052,7 +2409,7 @@ function buildCsv(txns) {
     const selectedPartyKeys=()=>[...partyOptions.querySelectorAll('input[type="checkbox"]:checked')].map(o=>o.value);
     const updatePartyDropdownLabel=()=>{
       const names=[...partyOptions.querySelectorAll('input[type="checkbox"]:checked')].map(o=>o.dataset.name);
-      $('doc-party-dropdown-label').textContent=names.length?`${names.length} party/vendor selected`:'Choose party / vendor';
+      $('doc-party-dropdown-label').textContent=names.length?`${names.length} party ledger name(s) selected`:'Choose party ledger name';
     };
     const updateBulkCount=()=>{
       const selected=$('doc-rows').querySelectorAll('.doc-row-select:checked').length;
@@ -2164,15 +2521,7 @@ function buildCsv(txns) {
       globalVoucherType.value=state.rows[0]?.gstVoucherType||($('gst2b-treatment')?.value==='expenses'?'Journal':'Purchase');
       globalVoucherType.onchange=()=>{
         const value=globalVoucherType.value;
-        state.rows.forEach(r=>{
-          r.gstVoucherType=value;r.ledger='';r._autoLedger=true;
-          const defaults=gstLedgerDefaults(r);r.cgstLedger=defaults.cgst;r.sgstLedger=defaults.sgst;r.igstLedger=defaults.igst;
-          r._autoCgstLedger=r._autoSgstLedger=r._autoIgstLedger=true;
-          if(state.module==='gst2b'){r.classificationStatus='Pending';markRowDirty(r,'gstVoucherType','ledger','cgstLedger','sgstLedger','igstLedger','classificationStatus');}
-          else markRowDirty(r,'gstVoucherType','ledger','cgstLedger','sgstLedger','igstLedger');
-        });
-        state.xml='';$('doc-xml-wrap').hidden=true;renderReview();
-        $('doc-status').textContent=`Tally Voucher Type ${value} applied to all ${state.rows.length} transactions. Review ledger suggestions and approve GST classifications again.`;
+        $('doc-status').textContent=`Default Tally Voucher Type set to ${value}. It will be used for newly imported GST transactions; use the row dropdown or Bulk Update to change existing transactions.`;
       };
     }
     $('doc-bulk-approval-apply').onclick=()=>{
@@ -2191,23 +2540,24 @@ function buildCsv(txns) {
     $('doc-rows').querySelectorAll('.doc-row-select').forEach(cb=>cb.addEventListener('change',updateBulkCount));
     $('doc-bulk-apply').onclick=()=>{
       const field=$('doc-bulk-field').value;
-      const isCategory=field==='accountingCategory';
-      const value=isCategory?$('doc-bulk-category').value:$('doc-bulk-ledger').value.trim();
-      const fieldLabels={ledger:'Sales / Purchase Ledger',cgstLedger:'CGST Ledger',sgstLedger:'SGST Ledger',igstLedger:'IGST Ledger',accountingCategory:'Accounting Category'};
+      const isCategory=field==='accountingCategory',isVoucherType=field==='gstVoucherType';
+      const value=isCategory?$('doc-bulk-category').value:(isVoucherType?$('doc-bulk-voucher-type').value:$('doc-bulk-ledger').value.trim());
+      const fieldLabels={ledger:'Sales / Purchase Ledger',cgstLedger:'CGST Ledger',sgstLedger:'SGST Ledger',igstLedger:'IGST Ledger',accountingCategory:'Accounting Category',gstVoucherType:'Tally Voucher Type'};
       const flagFields={ledger:'_autoLedger',cgstLedger:'_autoCgstLedger',sgstLedger:'_autoSgstLedger',igstLedger:'_autoIgstLedger'};
       const label=fieldLabels[field]||'Ledger';
       const selected=[...$('doc-rows').querySelectorAll('.doc-row-select:checked')].map(cb=>Number(cb.dataset.row)).filter(Number.isInteger);
-      if(!selected.length){alert('Search and select one or more Party / Vendor names first, or select all invoices.');return;}
-      if(!value){alert(`Choose or enter the Tally ${label} to apply.`);(isCategory?$('doc-bulk-category'):$('doc-bulk-ledger')).focus();return;}
+      if(!selected.length){alert('Search and select one or more Party Ledger Names first, or select all invoices.');return;}
+      if(!value){alert(`Choose or enter the Tally ${label} to apply.`);(isCategory?$('doc-bulk-category'):(isVoucherType?$('doc-bulk-voucher-type'):$('doc-bulk-ledger'))).focus();return;}
       if(!confirm(`Update ${label} to "${value}" for ${selected.length} invoice(s)?`))return;
       let updated=0;
       selected.forEach(i=>{
         const r=state.rows[i];if(!r)return;
-        if(isCategory){r.accountingCategory=value;r.ledger='';r._autoLedger=true;}
+        if(isCategory){r.accountingCategory=value;r._autoLedger=false;r.tallyParentGroup=categoryTallyGroup(value);const suggestedType=categoryVoucherType(value);if(suggestedType){r.gstVoucherType=suggestedType;r._voucherTypeAuto=true;}}
+        else if(isVoucherType){r.gstVoucherType=value;}
         else{r[field]=value;r[flagFields[field]]=false;}
         if(state.module==='gst2b'){
           r.classificationStatus='Pending';
-          if(isCategory)markRowDirty(r,'accountingCategory','gstVoucherType','ledger','classificationStatus');
+          if(isCategory)markRowDirty(r,'accountingCategory','gstVoucherType','classificationStatus');
           else markRowDirty(r,field,'classificationStatus');
         }else markRowDirty(r,field);
         updated++;
@@ -2216,9 +2566,10 @@ function buildCsv(txns) {
       $('doc-status').textContent=`${label}: ${updated} transaction(s) updated. Selected rows and party filters have been preserved. Generate XML again to use the changes.`;
     };
     $('doc-bulk-field').onchange=()=>{
-      const field=$('doc-bulk-field').value,isCategory=field==='accountingCategory';
-      $('doc-bulk-ledger').hidden=isCategory;
+      const field=$('doc-bulk-field').value,isCategory=field==='accountingCategory',isVoucherType=field==='gstVoucherType';
+      $('doc-bulk-ledger').hidden=isCategory||isVoucherType;
       $('doc-bulk-category').hidden=!isCategory;
+      $('doc-bulk-voucher-type').hidden=!isVoucherType;
       const labels={ledger:'Sales / Purchase Ledger',cgstLedger:'CGST Ledger',sgstLedger:'SGST Ledger',igstLedger:'IGST Ledger'};
       $('doc-bulk-ledger').placeholder=`Enter exact Tally ${labels[field]||'ledger'} name`;
     };
@@ -2227,7 +2578,7 @@ function buildCsv(txns) {
       const tr=inp.closest('tr'),r=state.rows[Number(tr.dataset.row)],f=inp.dataset.f;
       if(!r||!f)return;
       if(f==='accountingCategory'){
-        r.accountingCategory=inp.value;r.classificationStatus='Pending';markRowDirty(r,'accountingCategory','classificationStatus');
+        r.accountingCategory=inp.value;r._autoLedger=false;const suggestedType=categoryVoucherType(inp.value);if(suggestedType){r.gstVoucherType=suggestedType;r._voucherTypeAuto=true;}r.tallyParentGroup=categoryTallyGroup(inp.value);r.classificationStatus='Reapproval Required';markRowDirty(r,'accountingCategory','classificationStatus');
         state.xml='';$('doc-xml-wrap').hidden=true;renderReview();return;
       }
       if(f==='classificationStatus'){
@@ -2243,7 +2594,7 @@ function buildCsv(txns) {
       if(f==='sgstLedger')r._autoSgstLedger=false;
       if(f==='igstLedger')r._autoIgstLedger=false;
       if(f==='party')r.originalParty=inp.value;
-      if(state.module==='gst2b'){r.classificationStatus='Pending';markRowDirty(r,f,'classificationStatus');}else markRowDirty(r,f);
+      if(state.module==='gst2b'){r.classificationStatus='Reapproval Required';markRowDirty(r,f,'classificationStatus');}else markRowDirty(r,f);
       state.xml='';$('doc-xml-wrap').hidden=true;refreshDirtyControls();
     }));
     $('doc-rows').querySelectorAll('[data-row-action]').forEach(btn=>btn.addEventListener('click',()=>{
@@ -2307,7 +2658,7 @@ function buildCsv(txns) {
     // voucher type, GST rate and IGST vs CGST/SGST treatment instead.
     state.rows.forEach(r=>{
       if(r._autoLedger){
-        r.ledger=suggestedMainLedger(r)[0];markRowDirty(r,'ledger');if(state.module==='gst2b'){r.classificationStatus='Pending';markRowDirty(r,'classificationStatus');}
+        r.ledger=suggestedMainLedger(r)[0];markRowDirty(r,'ledger');if(state.module==='gst2b'){r.classificationStatus='Reapproval Required';markRowDirty(r,'classificationStatus');}
       }
     });
     renderReview();
@@ -2330,18 +2681,22 @@ function buildCsv(txns) {
   function templateAmount(z,r,fallback){if(!z||!z.amount)return fallback;const k=norm(z.amount);const lookup={invoicevalue:r.invoiceValue??r.total,taxablevalue:r.taxable,igst:r.igst,cgst:r.cgst,sgst:r.sgst,roundoff:r.roundOff};return lookup[k]??fallback;}
   function ledgerEntry(name,amount,isParty=false){const debit=amount>=0;const tallyAmount=debit?-Math.abs(amount):Math.abs(amount);return `<ALLLEDGERENTRIES.LIST><LEDGERNAME>${x(name)}</LEDGERNAME><ISDEEMEDPOSITIVE>${debit?'Yes':'No'}</ISDEEMEDPOSITIVE><ISPARTYLEDGER>${isParty?'Yes':'No'}</ISPARTYLEDGER><AMOUNT>${tallyAmount.toFixed(2)}</AMOUNT></ALLLEDGERENTRIES.LIST>`;}
   function generateXML(){
-    // v49.6: never export working edits until each changed column is committed with its Update button.
+    // v49.16: block export only for genuine edits represented by an enabled column Update button.
     const pendingEdits=state.rows.filter(r=>r._dirty).length;
     if(pendingEdits){status(`${pendingEdits} transaction(s) have unsaved changes. Click Update beneath every column with unsaved changes before generating XML.`,true);return;}
     // GST 2B rows require per-invoice classification and explicit accountant approval.
     if(!state.rows.length){status('Import documents first.',true);return;}
+    if(state.module==='gst2b'){
+      const reviewNeeded=state.rows.filter(r=>r.classificationStatus!=='Approved').length;
+      if(reviewNeeded&&!confirm(`${reviewNeeded} transaction(s) are Pending Review or Reapproval Required. Generate XML anyway? Please review the warnings before importing into Tally.`))return;
+    }
     const mod=state.module,mode=$('doc-mode').value,company=$('doc-company').value.trim();
     const main=$('doc-main-ledger').value.trim()||(mod==='purchase'?'Purchase Accounts':mod==='sales'?'Sales Accounts':'Indirect Expenses');
     let msgs=[],vouchers=[],allBalanced=true;
     for(let i=0;i<state.rows.length;i++){
       const r=state.rows[i];
       if(mod==='gst2b'){
-        if(!gstClassificationReady(r)){msgs.push(`Row ${i+1} (${r.invoice||r.party||'GST 2B record'}): XML blocked — choose an accounting category, enter the exact Tally ledger, and set Classification Approval to Approved.`);continue;}
+        if(!(r.accountingCategory&&r.accountingCategory!=='Unclassified'&&String(r.ledger||'').trim()&&categoryVoucherType(r.accountingCategory))){msgs.push(`Row ${i+1} (${r.invoice||r.party||'GST 2B record'}): XML blocked — choose an accounting category and enter a Tally ledger.`);continue;}
         if(r.sourceSection==='B2B-CDNR'&&!['Credit Note','Debit Note'].includes(r.gstVoucherType)){
           const noteCode=String(r.noteType||'').trim().toLowerCase();
           if(noteCode==='c'||noteCode.startsWith('c')||noteCode.includes('credit'))r.gstVoucherType='Credit Note';
@@ -2349,7 +2704,7 @@ function buildCsv(txns) {
           else {msgs.push(`Row ${i+1}: B2B-CDNR note type is unclear. Select Credit Note or Debit Note manually before export.`);continue;}
         }
       }
-      const selectedGSTType=mod==='gst2b'?(r.gstVoucherType||'Purchase'):'',rowMod=mod==='gst2b'?(r.accountingCategory==='Purchase'?'purchase':'expenses') : mod,party=String(r.party||'').trim(),date=dateText(r.date);
+      const selectedGSTType=mod==='gst2b'?(r.gstVoucherType||'Purchase'):'',rowMod=mod==='gst2b'?(r.accountingCategory==='Purchase Accounts'?'purchase':(r.accountingCategory==='Sales Accounts'?'sales':'expenses')) : mod,party=String(r.party||'').trim(),date=dateText(r.date);
       const taxable=number(r.taxable),cgst=number(r.cgst),sgst=number(r.sgst),igst=number(r.igst),tallyVoucherMode=(mod==='purchase'||mod==='sales'||mod==='gst2b')?(r.tallyVoucherMode||'as-voucher'):'as-voucher',accountingInvoiceMode=tallyVoucherMode==='accounting-invoice',partyAmount=accountingInvoiceMode?(taxable+cgst+sgst+igst):(number(r.round)||number(r.invoiceValue)||number(r.total));
       const rowMainLedger=String(r.ledger||'').trim()||(rowMod==='purchase'?'Purchase Accounts':rowMod==='sales'?'Sales Accounts':'Indirect Expenses');
       const gstTotal=cgst+sgst+igst,baseTotal=taxable+gstTotal;
@@ -2371,7 +2726,7 @@ function buildCsv(txns) {
       if(!partyAmount)msgs.push(`Row ${i+1}: ${accountingInvoiceMode?'taxable value plus GST is zero or missing':'invoice value is zero or missing'}`);
       if(cgst&&igst||sgst&&igst)msgs.push(`Row ${i+1}: both IGST and CGST/SGST are present; verify place of supply and tax treatment.`);
       if(Math.abs(residual)>0.01&&!templateLedger('Round Off Ledger Name','Round Off'))msgs.push(`Row ${i+1}: round-off ledger name is missing.`);
-      const expensePayment=(rowMod==='expenses'&&mod==='gst2b')?'credit':(rowMod==='expenses'?($('doc-payment')?.value||'credit'):'credit'); const cashBankLedger=String($('doc-bank-ledger')?.value||'').trim(); const vtype=mod==='gst2b'?(r.sourceSection==='B2B-CDNR'?selectedGSTType:(rowMod==='purchase'?'Purchase':'Journal')):(rowMod==='purchase'?'Purchase':rowMod==='sales'?'Sales':(expensePayment==='credit'?'Journal':'Payment'));
+      const expensePayment=(rowMod==='expenses'&&mod==='gst2b')?'credit':(rowMod==='expenses'?($('doc-payment')?.value||'credit'):'credit'); const cashBankLedger=String($('doc-bank-ledger')?.value||'').trim(); const vtype=mod==='gst2b'?selectedGSTType:(rowMod==='purchase'?'Purchase':rowMod==='sales'?'Sales':(expensePayment==='credit'?'Journal':'Payment'));
       const noteHasSourceNegative=[taxable,cgst,sgst,igst].some(v=>v<0); const noteSign=(mod==='gst2b'&&r.sourceSection==='B2B-CDNR'&&selectedGSTType==='Credit Note'&&!noteHasSourceNegative)?-1:1;
       let entries='',inv='',signedTotal=0;
       const addEntry=(name,amount,isParty=false)=>{amount*=noteSign;if(Math.abs(amount)<0.005)return;entries+=ledgerEntry(name,amount,isParty);signedTotal+=amount;};
@@ -2422,7 +2777,34 @@ function buildCsv(txns) {
     status(`Generated ${vouchers.length} draft voucher(s). ${allBalanced?'All voucher totals balance.':'One or more vouchers have debit/credit differences.'}`,!allBalanced);
   }
   function download(name,text,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type}));a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  function exportCSV(){const cols=['date','invoice','party','accountingCategory','classificationStatus','gstVoucherType','ledger','item','hsn','qty','rate','taxable','gstRate','cgst','sgst','igst','total'];const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const out=[cols.join(',')];state.rows.forEach(r=>out.push(cols.map(k=>q(r[k])).join(',')));download(state.module+'_review.csv','\ufeff'+out.join('\r\n'),'text/csv');}
+  function exportCSV(){
+    const cols=['date','invoice','party','accountingCategory','classificationStatus','gstVoucherType','tallyParentGroup','createNewLedger','newLedgerName','ledger','item','hsn','qty','rate','taxable','gstRate','cgstLedger','cgst','sgstLedger','sgst','igstLedger','igst','total','_fullRecordJSON'];
+    const q=v=>'\"'+String(v??'').replace(/\"/g,'\"\"')+'\"';
+    const out=[cols.join(',')];state.rows.forEach(r=>out.push(cols.map(k=>q(k==='_fullRecordJSON'?JSON.stringify(r):r[k])).join(',')));
+    download(state.module+'_review.csv','\ufeff'+out.join('\r\n'),'text/csv');
+  }
+  function importReviewCSVFile(file){
+    file.text().then(text=>{
+      const data=parseCSV(text);if(data.length<2)throw Error('The Review CSV has no transaction rows.');
+      const headers=data[0].map(v=>String(v||'').trim());
+      const ix=headers.indexOf('_fullRecordJSON');let restored=[];
+      for(let i=1;i<data.length;i++){
+        const cells=data[i];if(!cells.some(v=>String(v||'').trim()))continue;
+        let r=null;if(ix>=0&&cells[ix]){try{r=JSON.parse(cells[ix]);}catch(e){r=null;}}
+        if(!r){r={};headers.forEach((h,j)=>{if(h&&h!=='_fullRecordJSON')r[h]=cells[j]??'';});}
+        ['qty','rate','taxable','gstRate','cgst','sgst','igst','total'].forEach(k=>{if(r[k]!==undefined)r[k]=number(r[k]);});
+        const legacyCategoryMap={'Purchase':'Purchase Accounts','Sales':'Sales Accounts','Direct Expense':'Direct Expenses','Indirect Expense':'Indirect Expenses','Fixed Asset':'Fixed Assets','Direct Income':'Direct Incomes','Indirect Income':'Indirect Incomes','Current Asset':'Current Assets','Current Liability':'Current Liabilities','Other':'Suspense A/c'};if(legacyCategoryMap[r.accountingCategory])r.accountingCategory=legacyCategoryMap[r.accountingCategory];r.classificationStatus=r.classificationStatus||'Pending';r.createNewLedger=r.createNewLedger||'No';
+        r.tallyParentGroup=r.tallyParentGroup||categoryTallyGroup(r.accountingCategory);
+        r._dirty=false;r._dirtyFields={};delete r._beforeEdit;delete r._editing;restored.push(r);
+      }
+      if(!restored.length)throw Error('No valid transactions found in this Review CSV.');
+      if(state.rows.length&&!confirm(`Replace ${state.rows.length} current transaction(s) with ${restored.length} transaction(s) from the Review CSV?`))return;
+      state.rows=restored;state.files=[];state.xml='';state.moduleData[state.module]={rows:restored,files:[],headers:[],columns:{},xml:''};
+      renderReview();refreshDirtyControls();status(`Restored ${restored.length} transaction(s) from Review CSV. Continue reviewing or generate XML.`);
+    }).catch(e=>status('Could not import Review CSV: '+e.message,true));
+  }
+  $('doc-import-review-csv').addEventListener('click',()=>$('doc-review-csv-file').click());
+  $('doc-review-csv-file').addEventListener('change',e=>{const f=e.target.files?.[0];if(f)importReviewCSVFile(f);e.target.value='';});
   // v49.1: this function was called but never defined in v48 (ReferenceError that stopped initTemplates()).
   function updateTallyVoucherModeVisibility(){
     const fld=$('doc-bulk-field');if(!fld)return;
@@ -2616,7 +2998,7 @@ body { min-height: 100vh !important; }
  const heads=()=>Array.from(table.querySelectorAll('thead th'));
  const labelOf=th=>(th.innerText||th.textContent||'').replace(/\s+/g,' ').trim()||'Column';
  function applyWidths(){heads().forEach((th,i)=>{const hasUpdate=!!th.querySelector('.review-column-head .review-column-update');th.classList.toggle('has-column-update',hasUpdate);const requested=Number(saved[i])||compact[i]||100;const w=Math.max(hasUpdate?100:42,requested);th.style.width=w+'px';th.style.minWidth=(hasUpdate?100:42)+'px';th.style.maxWidth='520px';if(hasUpdate&&Number(saved[i])&&Number(saved[i])<100){saved[i]=100;}});persistWidths();}
- function applyHidden(){const hs=heads();Array.from(table.rows).forEach(row=>Array.from(row.cells).forEach((cell,i)=>{cell.style.display=hidden.includes(i)?'none':'';}));}
+ function applyHidden(){const hs=heads();Array.from(table.rows).forEach(row=>Array.from(row.cells).forEach((cell,i)=>{cell.style.display=hidden.includes(i)?'none':'';}));document.dispatchEvent(new CustomEvent('review:columns-changed',{detail:{hidden:[...hidden]}}));}
  function persistWidths(){try{localStorage.setItem(key,JSON.stringify(saved))}catch(e){}}
  function persistHidden(){try{localStorage.setItem(hiddenKey,JSON.stringify(hidden))}catch(e){}}
  function buildPanel(){const hs=heads();panel.innerHTML='';hs.forEach((th,i)=>{const label=document.createElement('label');const cb=document.createElement('input');cb.type='checkbox';cb.checked=!hidden.includes(i);cb.addEventListener('change',()=>{hidden=cb.checked?hidden.filter(x=>x!==i):Array.from(new Set([...hidden,i]));persistHidden();applyHidden();});const span=document.createElement('span');span.textContent=labelOf(th);label.append(cb,span);panel.appendChild(label);});}
@@ -2837,38 +3219,138 @@ const ACTIVITY_LOG_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbx87Q7
 
 <script id="v49-7-1-sticky-header-script">
 (function(){
-  let overlay=null,raf=0,lastTable=null;
+  let overlay=null,raf=0,lastTable=null,columnsDirty=true;
   function getOverlay(){
-    if(!overlay){overlay=document.createElement('div');overlay.id='doc-sticky-head-overlay';overlay.className='review-sticky-overlay';document.body.appendChild(overlay);
-      overlay.addEventListener('click',e=>{const b=e.target.closest('[data-column-update]');if(b){const field=b.dataset.columnUpdate;document.querySelector(`#doc-review thead [data-column-update="${field}"]`)?.click();}});
-      overlay.addEventListener('change',e=>{if(e.target.matches('[data-review-select-all]')){const original=document.getElementById('doc-select-all-head');if(original){original.checked=e.target.checked;original.dispatchEvent(new Event('change',{bubbles:true}));}}});
+    if(!overlay){
+      overlay=document.createElement('div');
+      overlay.id='doc-sticky-head-overlay';
+      overlay.className='review-sticky-overlay';
+      document.body.appendChild(overlay);
+      overlay.addEventListener('click',e=>{
+        const b=e.target.closest('[data-column-update]');
+        if(b){
+          const field=b.dataset.columnUpdate;
+          document.querySelector(`#doc-review thead [data-column-update="${field}"]`)?.click();
+        }
+      });
+      overlay.addEventListener('change',e=>{
+        if(e.target.matches('[data-review-select-all]')){
+          const original=document.getElementById('doc-select-all-head');
+          if(original){original.checked=e.target.checked;original.dispatchEvent(new Event('change',{bubbles:true}));}
+        }
+      });
     }
     return overlay;
   }
+  function buildHeaderClone(table){
+    const sourceHead=table.querySelector('thead');
+    const sourceRows=[...sourceHead.rows];
+    const headerRow=sourceRows.find(r=>!r.classList.contains('review-toolbar-row')&&r.cells.length>1);
+    if(!headerRow)return document.createElement('table');
+
+    // Build the sticky header from the columns that are actually visible in the
+    // live table. Do not clone hidden cells and then rely on inherited CSS to hide
+    // them: fixed-layout tables can otherwise allocate space for hidden columns.
+    const sourceCells=[...headerRow.cells];
+    const visibleIndexes=sourceCells
+      .map((cell,index)=>({cell,index,rect:cell.getBoundingClientRect(),style:getComputedStyle(cell)}))
+      .filter(item=>item.style.display!=='none'&&item.style.visibility!=='collapse'&&item.rect.width>0)
+      .map(item=>item.index);
+
+    const cloneTable=document.createElement('table');
+    cloneTable.className=table.className;
+    cloneTable.setAttribute('aria-hidden','true');
+    cloneTable.style.tableLayout='fixed';
+    cloneTable.style.borderCollapse='separate';
+    cloneTable.style.borderSpacing='0';
+
+    const colgroup=document.createElement('colgroup');
+    let totalWidth=0;
+    visibleIndexes.forEach(index=>{
+      const width=sourceCells[index].getBoundingClientRect().width;
+      totalWidth+=width;
+      const col=document.createElement('col');
+      col.style.width=width+'px';
+      colgroup.appendChild(col);
+    });
+    cloneTable.appendChild(colgroup);
+
+    const clonedHead=document.createElement('thead');
+    sourceRows.forEach(sourceRow=>{
+      const row=sourceRow.cloneNode(false);
+      if(sourceRow.classList.contains('review-toolbar-row')){
+        const sourceToolbarCell=sourceRow.cells[0];
+        if(sourceToolbarCell){
+          const cell=sourceToolbarCell.cloneNode(true);
+          cell.colSpan=Math.max(1,visibleIndexes.length);
+          cell.style.width=totalWidth+'px';
+          row.appendChild(cell);
+        }
+      }else{
+        visibleIndexes.forEach(index=>{
+          const sourceCell=sourceRow.cells[index];
+          if(!sourceCell)return;
+          const cell=sourceCell.cloneNode(true);
+          const width=sourceCell.getBoundingClientRect().width;
+          cell.style.display='';
+          cell.style.width=width+'px';
+          cell.style.minWidth=width+'px';
+          cell.style.maxWidth=width+'px';
+          row.appendChild(cell);
+        });
+      }
+      clonedHead.appendChild(row);
+    });
+    clonedHead.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+    clonedHead.querySelectorAll('input[type="checkbox"]').forEach(el=>el.setAttribute('data-review-select-all',''));
+    cloneTable.appendChild(clonedHead);
+    cloneTable.style.width=totalWidth+'px';
+    cloneTable.style.minWidth=totalWidth+'px';
+    cloneTable.style.maxWidth=totalWidth+'px';
+    return cloneTable;
+  }
   function sync(){
-    const review=document.getElementById('doc-review'),scroller=review?.querySelector('.invoice-review-scroll'),table=scroller?.querySelector('table'),thead=table?.querySelector('thead'),app=document.querySelector('.app-fixed-header');
+    const review=document.getElementById('doc-review');
+    const scroller=review?.querySelector('.invoice-review-scroll');
+    const table=scroller?.querySelector('table');
+    const thead=table?.querySelector('thead');
+    const app=document.querySelector('.app-fixed-header');
     const layer=getOverlay();
     if(!review||review.hidden||!scroller||!table||!thead||!app){layer.style.display='none';lastTable=null;return;}
     const sr=scroller.getBoundingClientRect(),tr=table.getBoundingClientRect(),hr=thead.getBoundingClientRect(),ar=app.getBoundingClientRect();
-    const top=Math.max(0,ar.bottom),height=thead.getBoundingClientRect().height;
-    const show=hr.top<top+1 && tr.bottom>top+height && sr.bottom>top+height && sr.top<top+height;
+    const top=Math.max(0,ar.bottom),height=hr.height;
+    // Show the clone only after the original header has completely passed behind the app header.
+    // This prevents duplicate invoice headings while the real table header is still visible.
+    const show=hr.bottom<=top+1 && tr.bottom>top+height && sr.bottom>top+height && sr.top<top+height;
     if(!show){layer.style.display='none';return;}
-    if(lastTable!==table||!layer.firstElementChild){
-      layer.replaceChildren();const clone=table.cloneNode(true);clone.removeAttribute('id');clone.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
-      const selectAll=clone.querySelector('thead input[type="checkbox"]');if(selectAll)selectAll.setAttribute('data-review-select-all','');
-      const body=clone.querySelector('tbody');if(body)body.style.visibility='hidden';
-      layer.appendChild(clone);lastTable=table;
+    if(lastTable!==table||!layer.firstElementChild||columnsDirty){
+      layer.replaceChildren();
+      layer.appendChild(buildHeaderClone(table));
+      lastTable=table;
+      columnsDirty=false;
     }
     const clone=layer.firstElementChild;
-    layer.style.display='block';layer.style.left=sr.left+'px';layer.style.top=top+'px';layer.style.width=sr.width+'px';layer.style.height=height+'px';
-    clone.style.width=table.getBoundingClientRect().width+'px';clone.style.minWidth=table.getBoundingClientRect().width+'px';clone.style.transform=`translateX(${-scroller.scrollLeft}px)`;
-    clone.querySelectorAll('[data-column-update]').forEach(b=>{const real=document.querySelector(`#doc-review thead [data-column-update="${b.dataset.columnUpdate}"]`);if(real)b.disabled=real.disabled;});
+    layer.style.display='block';
+    layer.style.left=sr.left+'px';
+    layer.style.top=top+'px';
+    layer.style.width=sr.width+'px';
+    layer.style.height=height+'px';
+    clone.style.transform=`translateX(${-scroller.scrollLeft}px)`;
+    clone.querySelectorAll('[data-column-update]').forEach(b=>{
+      const real=document.querySelector(`#doc-review thead [data-column-update="${b.dataset.columnUpdate}"]`);
+      if(real)b.disabled=real.disabled;
+    });
   }
   function schedule(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;sync();});}
-  window.addEventListener('scroll',schedule,true);window.addEventListener('resize',schedule);
-  document.addEventListener('review:rendered',()=>{lastTable=null;schedule();});
+  window.addEventListener('scroll',schedule,true);
+  window.addEventListener('resize',schedule);
+  document.addEventListener('review:rendered',()=>{lastTable=null;columnsDirty=true;schedule();});
+  document.addEventListener('review:columns-changed',()=>{columnsDirty=true;schedule();});
   document.addEventListener('DOMContentLoaded',schedule);
-  const scroller=document.querySelector('.invoice-review-scroll');if(scroller)scroller.addEventListener('scroll',schedule,{passive:true});
+  document.addEventListener('click',e=>{if(e.target.closest('[data-review-tab]'))schedule();});
+  const observer=new MutationObserver(schedule);
+  const review=document.getElementById('doc-review');
+  if(review)observer.observe(review,{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true});
   setTimeout(schedule,0);
 })();
 </script>
